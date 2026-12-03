@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# CAD 임시 파일
+~$*
+*.bak
+*.tmp
+
+# 대용량 영상은 링크로 공유 (필요하면 지우세요)
+*.mp4
+*.mov
