@@ -53,6 +53,18 @@ body.twin-on .panel.ops,body.twin-on #info{display:none}
 .tw-chk{margin-top:8px;font-size:13px}
 .tw-note{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
 @media (max-width:900px){#twin{left:10px;right:10px;width:auto;top:auto;height:60vh}}
+
+body.twin-on .panel.left,body.twin-on .hint{display:none}
+#fx-vis{position:fixed;left:20px;top:104px;width:300px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:transparent;z-index:4}
+#fx-vis[hidden]{display:none}
+.fx-vis-h{display:flex;justify-content:space-between;padding:6px 10px;font-size:11px;background:var(--panel);color:var(--muted)}.fx-vis-h span:first-child{font-weight:700;color:var(--ink)}
+.fx-vis-img{position:relative;height:190px}
+.fx-ch{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#4cffb0,#4cffb0) center/1px 60% no-repeat,linear-gradient(#4cffb0,#4cffb0) center/60% 1px no-repeat;opacity:.55}
+.fx-ch::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;border:1px solid #4cffb0;border-radius:50%;transform:translate(-50%,-50%)}
+#fx-cap{position:fixed;left:calc(50% - 190px);bottom:46px;transform:translateX(-50%);max-width:min(720px,60vw);text-align:center;font-size:21px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 14px rgba(0,0,0,.35);pointer-events:none;opacity:0}
+#fx-cap.show{animation:capin .5s ease forwards}@keyframes capin{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+body:not(.twin-on) #fx-cap{display:none}
+@media (max-width:900px){#fx-vis{display:none}#fx-cap{left:50%;bottom:62vh;font-size:16px}}
 </style></head><body><div id="view" aria-label="SiPAX 3D 모델"></div>
 <div class="brand"><h1>Si<span>PAX</span></h1><p>Silicon Photonics Assembly &amp; alignment eXperience</p></div>
 <div class="views" role="group" aria-label="시점">
@@ -69,6 +81,7 @@ body.twin-on .panel.ops,body.twin-on #info{display:none}
 <input id="explode" type="range" min="0" max="100" value="0" aria-label="모듈 분리 정도"></div>
 <label><input id="xray" type="checkbox">도어·커버 숨기기 (내부 보기)</label>
 <label><input id="labels" type="checkbox" checked>모듈 이름 표시</label>
+<label><input id="fx-hq" type="checkbox" checked>고품질 효과 (빛 번짐·초점 흐림)</label>
 </div>
 <div class="panel ops"><h2>작동 시연</h2><div class="grid">
 <button class="twin-open" data-twin>M2 디지털 트윈 (계산 모드)</button>
@@ -78,6 +91,8 @@ body.twin-on .panel.ops,body.twin-on #info{display:none}
 <button id="stop">정지 · 초기 상태로</button></div></div>
 <div id="info" hidden><button id="info-close" aria-label="닫기">×</button><h3 id="info-name"></h3>
 <dl><dt>모듈</dt><dd id="info-mod"></dd><dt>재질</dt><dd id="info-mat"></dd><dt>크기</dt><dd id="info-dim"></dd></dl></div>
+<div id="fx-vis" hidden><div class="fx-vis-h"><span>상부 비전 카메라</span><span>FAU ↔ PIC 단면 · 이동 ×300</span></div><div class="fx-vis-img"><i class="fx-ch"></i></div></div>
+<div id="fx-cap" aria-live="polite"></div>
 <section id="twin" hidden aria-label="Module 2 디지털 트윈">
 <div class="tw-head"><div><b>M2 디지털 트윈</b><span class="tw-badge">시뮬레이션 계산값</span></div>
 <button id="tw-close" aria-label="디지털 트윈 닫기">×</button></div>
@@ -88,6 +103,7 @@ body.twin-on .panel.ops,body.twin-on #info{display:none}
 <button id="tw-new">새 시편</button>
 <button id="tw-stop">정지</button>
 </div>
+<label class="tw-chk"><input id="tw-cine" type="checkbox" checked>시네마 카메라 (공정에 맞춰 자동 시점, 드래그하면 해제)</label>
 <div class="tw-speed"><span>재생 속도</span><input id="tw-speed" type="range" min="5" max="200" value="30" aria-label="재생 속도"><span id="tw-speed-v">30 측정/s</span></div>
 
 <div class="tw-cv"><div class="tw-cap">YZ 위치 지도 · 도파로 중심 기준 실제 위치 <small>(트윈에서만 보이는 값)</small></div>
@@ -1678,7 +1694,508 @@ function createAreaLightMaterial( intensity ) {
 }
 
 
-window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</script><script>window.SIPAX_PARTS=[{"mod":"PB","name":"패스박스 하우징","kind":"box","geo":[200,0,260,400,500,520],"color":"sus","mat":"SUS304"},{"mod":"PB","name":"내부 선반","kind":"box","geo":[200,0,120,340,420,8],"color":"sus","mat":"SUS304"},{"mod":"PB","name":"외측 문 (전면)","kind":"box","geo":[200,-253,270,330,6,420],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"PB","name":"외측 문 프레임","kind":"box","geo":[200,-258,270,350,6,440],"color":"teal","mat":"도장"},{"mod":"PB","name":"외측 문 손잡이","kind":"box","geo":[340,-268,270,14,14,120],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"PB","name":"내측 셔터 (M1 쪽)","kind":"box","geo":[402,0,200,6,300,200],"color":"yellow","mat":"수지"},{"mod":"PB","name":"HEPA 필터 유닛","kind":"box","geo":[200,0,545,300,300,50],"color":"white","mat":"SPCC 분체도장"},{"mod":"PB","name":"인터록 표시등","kind":"box","geo":[60,-255,470,30,4,30],"color":"teal","mat":"도장"},{"mod":"PB","name":"레벨링 풋","kind":"cyl","geo":[40,-200,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"PB","name":"레벨링 풋","kind":"cyl","geo":[360,-200,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"PB","name":"레벨링 풋","kind":"cyl","geo":[40,200,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"PB","name":"레벨링 풋","kind":"cyl","geo":[360,200,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M1","name":"레벨링 풋","kind":"cyl","geo":[440,-260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M1","name":"레벨링 풋","kind":"cyl","geo":[440,260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M1","name":"레벨링 풋","kind":"cyl","geo":[960,-260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M1","name":"레벨링 풋","kind":"cyl","geo":[960,260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M1","name":"베이스 플레이트","kind":"box","geo":[700,0,10,600,600,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"프레임 기둥","kind":"box","geo":[420,-280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"프레임 기둥","kind":"box","geo":[420,280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"프레임 기둥","kind":"box","geo":[980,-280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"프레임 기둥","kind":"box","geo":[980,280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"상부 빔 (X)","kind":"box","geo":[700,-280,680,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"상부 빔 (X)","kind":"box","geo":[700,280,680,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"상부 빔 (Y)","kind":"box","geo":[420,0,680,40,520,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"상부 빔 (Y)","kind":"box","geo":[980,0,680,40,520,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"상판 커버","kind":"box","geo":[700,0,702,600,600,4],"color":"white","mat":"SPCC 분체도장"},{"mod":"M1","name":"FFU (HEPA)","kind":"box","geo":[700,40,734,400,300,60],"color":"white","mat":"SPCC 분체도장"},{"mod":"M1","name":"후면 패널","kind":"box","geo":[700,298,360.0,520,4,660],"color":"white","mat":"SPCC 분체도장"},{"mod":"M1","name":"측면 관찰창","kind":"box","geo":[402,0,360.0,4,520,640],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M1","name":"측면 관찰창","kind":"box","geo":[998,0,360.0,4,520,640],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M1","name":"전면 도어 프레임 (상)","kind":"box","geo":[700,-302,640,520,20,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"전면 도어 프레임 (하)","kind":"box","geo":[700,-302,80,520,20,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"전면 도어 프레임 (측)","kind":"box","geo":[450,-302,360.0,20,20,560],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"전면 도어 프레임 (측)","kind":"box","geo":[950,-302,360.0,20,20,560],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"전면 도어 유리","kind":"box","geo":[700,-302,360.0,480,4,520],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M1","name":"도어 손잡이","kind":"box","geo":[915,-318,380,14,14,160],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M1","name":"하부 베이스 커버","kind":"box","geo":[700,-298,50,520,4,60],"color":"white","mat":"SPCC 분체도장"},{"mod":"M1","name":"비상정지 받침","kind":"box","geo":[930,-305,580,50,6,50],"color":"yellow","mat":"수지"},{"mod":"M1","name":"비상정지 버튼","kind":"cyl","geo":[930,-308,580,15,14,"-y"],"color":"red","mat":"수지"},{"mod":"M1","name":"모듈 명판","kind":"box","geo":[560,-313,675,200,2,26],"color":"teal","mat":"도장"},{"mod":"M1","name":"XY 스테이지 (Y축)","kind":"box","geo":[700,0,40,300,300,40],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M1","name":"XY 스테이지 (X축)","kind":"box","geo":[700,0,77.5,260,260,35],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"θ 스테이지","kind":"cyl","geo":[700,0,95,80,25,"z"],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M1","name":"캐리어 척 (진공)","kind":"box","geo":[700,0,127.5,140,110,15],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"표준 캐리어 CR-001","kind":"box","geo":[700,0,140,120,100,10],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"기판 (모형)","kind":"box","geo":[700,0,144.25,80,80,1.5],"color":"sub","mat":"FR-4 (모형)"},{"mod":"M1","name":"인터포저","kind":"box","geo":[702,4,145.5,70,52,1.0],"color":"intp","mat":"Si (모형)"},{"mod":"M1","name":"ASIC","kind":"box","geo":[720,15,147.5,22,22,3],"color":"asic","mat":"Si 모형 다이"},{"mod":"M1","name":"PIC (하부 다이)","kind":"box","geo":[685,-10,147.5,30,15,3],"color":"pic","mat":"Si 모형 다이"},{"mod":"M1","name":"EIC (상부 다이)","kind":"box","geo":[694,-10,150.5,14,11,3],"color":"eic","mat":"Si 모형 다이"},{"mod":"M1","name":"갠트리 빔","kind":"box","geo":[700,200,620,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"Z축 컬럼","kind":"box","geo":[700,160,470,80,60,260],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M1","name":"Z축 캐리지","kind":"box","geo":[700,115,360,60,30,120],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"헤드 암","kind":"box","geo":[700,70,315,70,70,10],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"본딩 헤드 어댑터","kind":"box","geo":[700,0,305,56,40,10],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"로드셀 50 N","kind":"cyl","geo":[700,0,285,15,15,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M1","name":"수냉 자켓","kind":"cyl","geo":[700,0,273,20,12,"z"],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"MACOR 단열재","kind":"cyl","geo":[700,0,263,20,10,"z"],"color":"macor","mat":"MACOR"},{"mod":"M1","name":"AlN 홀더","kind":"box","geo":[700,0,259,24,24,8],"color":"aln","mat":"AlN 세라믹"},{"mod":"M1","name":"펄스 히터 툴 플랜지","kind":"box","geo":[700,0,253.5,24,24,3],"color":"inconel","mat":"Inconel 718"},{"mod":"M1","name":"펄스 히터 툴 팁 (10×10)","kind":"box","geo":[700,0,248.5,10,10,7],"color":"inconel","mat":"Inconel 718"},{"mod":"M1","name":"냉각수 피팅","kind":"cyl","geo":[678,0,279,3,8,"-x"],"color":"blue","mat":"수지"},{"mod":"M1","name":"냉각수 피팅","kind":"cyl","geo":[722,0,279,3,8,"x"],"color":"blue","mat":"수지"},{"mod":"M1","name":"듀얼 비전 카메라","kind":"box","geo":[530,20,360,60,60,120],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M1","name":"텔레센트릭 렌즈","kind":"cyl","geo":[530,20,260,14,40,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M1","name":"동축 조명 / 빔스플리터","kind":"box","geo":[530,20,248,40,40,24],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"카메라 브래킷","kind":"box","geo":[475,20,400,110,20,20],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"업룩 카메라","kind":"box","geo":[880,-60,55,60,60,70],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M1","name":"업룩 렌즈","kind":"cyl","geo":[880,-60,90,12,20,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M1","name":"다이 트레이 홀더","kind":"box","geo":[915,60,110,20,20,160],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"다이 키트 트레이","kind":"box","geo":[915,60,197,90,70,6],"color":"white","mat":"SPCC 분체도장"},{"mod":"M1","name":"툴 랙 (노즐·가압툴)","kind":"box","geo":[470,150,300,30,80,140],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"레벨링 풋","kind":"cyl","geo":[1040,-260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M2","name":"레벨링 풋","kind":"cyl","geo":[1040,260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M2","name":"레벨링 풋","kind":"cyl","geo":[1560,-260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M2","name":"레벨링 풋","kind":"cyl","geo":[1560,260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M2","name":"베이스 플레이트","kind":"box","geo":[1300,0,10,600,600,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"프레임 기둥","kind":"box","geo":[1020,-280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"프레임 기둥","kind":"box","geo":[1020,280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"프레임 기둥","kind":"box","geo":[1580,-280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"프레임 기둥","kind":"box","geo":[1580,280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"상부 빔 (X)","kind":"box","geo":[1300,-280,680,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"상부 빔 (X)","kind":"box","geo":[1300,280,680,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"상부 빔 (Y)","kind":"box","geo":[1020,0,680,40,520,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"상부 빔 (Y)","kind":"box","geo":[1580,0,680,40,520,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"상판 커버","kind":"box","geo":[1300,0,702,600,600,4],"color":"white","mat":"SPCC 분체도장"},{"mod":"M2","name":"FFU (HEPA)","kind":"box","geo":[1300,40,734,400,300,60],"color":"white","mat":"SPCC 분체도장"},{"mod":"M2","name":"후면 패널","kind":"box","geo":[1300,298,360.0,520,4,660],"color":"white","mat":"SPCC 분체도장"},{"mod":"M2","name":"측면 관찰창","kind":"box","geo":[1002,0,360.0,4,520,640],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M2","name":"측면 관찰창","kind":"box","geo":[1598,0,360.0,4,520,640],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M2","name":"전면 도어 프레임 (상)","kind":"box","geo":[1300,-302,640,520,20,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"전면 도어 프레임 (하)","kind":"box","geo":[1300,-302,80,520,20,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"전면 도어 프레임 (측)","kind":"box","geo":[1050,-302,360.0,20,20,560],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"전면 도어 프레임 (측)","kind":"box","geo":[1550,-302,360.0,20,20,560],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"전면 도어 유리","kind":"box","geo":[1300,-302,360.0,480,4,520],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M2","name":"도어 손잡이","kind":"box","geo":[1515,-318,380,14,14,160],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M2","name":"하부 베이스 커버","kind":"box","geo":[1300,-298,50,520,4,60],"color":"white","mat":"SPCC 분체도장"},{"mod":"M2","name":"비상정지 받침","kind":"box","geo":[1530,-305,580,50,6,50],"color":"yellow","mat":"수지"},{"mod":"M2","name":"비상정지 버튼","kind":"cyl","geo":[1530,-308,580,15,14,"-y"],"color":"red","mat":"수지"},{"mod":"M2","name":"모듈 명판","kind":"box","geo":[1160,-313,675,200,2,26],"color":"teal","mat":"도장"},{"mod":"M2","name":"화강암 정반","kind":"box","geo":[1300,0,50,400,300,60],"color":"granite","mat":"화강암"},{"mod":"M2","name":"시편 척 받침","kind":"box","geo":[1300,0,100,120,100,40],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"시편 척 (진공)","kind":"box","geo":[1300,0,127.5,120,100,15],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"표준 캐리어 CR-001","kind":"box","geo":[1300,0,140,120,100,10],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"기판 (모형)","kind":"box","geo":[1300,0,144.25,80,80,1.5],"color":"sub","mat":"FR-4 (모형)"},{"mod":"M2","name":"인터포저","kind":"box","geo":[1302,4,145.5,70,52,1.0],"color":"intp","mat":"Si (모형)"},{"mod":"M2","name":"ASIC","kind":"box","geo":[1320,15,147.5,22,22,3],"color":"asic","mat":"Si 모형 다이"},{"mod":"M2","name":"PIC (하부 다이)","kind":"box","geo":[1285,-10,147.5,30,15,3],"color":"pic","mat":"Si 모형 다이"},{"mod":"M2","name":"EIC (상부 다이)","kind":"box","geo":[1294,-10,150.5,14,11,3],"color":"eic","mat":"Si 모형 다이"},{"mod":"M2","name":"FAU","kind":"box","geo":[1264,-10,147.5,11,8,3],"color":"fau","mat":"유리 (FAU)"},{"mod":"M2","name":"광섬유 지지부","kind":"box","geo":[1300,77,138,80,40,6],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"광섬유 권취부","kind":"cyl","geo":[1280,77,141,12,4,"z"],"color":"fiberY","mat":"광섬유 (입력)"},{"mod":"M2","name":"입력 커넥터","kind":"box","geo":[1330,72,143.5,8,8,5],"color":"fiberY","mat":"광섬유 (입력)"},{"mod":"M2","name":"출력 커넥터","kind":"box","geo":[1342,82,143.5,8,8,5],"color":"fiberG","mat":"광섬유 (출력)"},{"mod":"M2","name":"FAU XYZ 스테이지 (X)","kind":"box","geo":[1165,0,105,110,110,50],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M2","name":"FAU XYZ 스테이지 (Y)","kind":"box","geo":[1165,0,150,90,90,40],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"FAU Z 스테이지","kind":"box","geo":[1165,0,185,70,70,30],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M2","name":"3축 고니오미터","kind":"box","geo":[1165,0,210,60,60,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"그리퍼 암 (인바)","kind":"box","geo":[1200,-10,160,60,12,12],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M2","name":"FAU 그리퍼 본체 (M2-110)","kind":"box","geo":[1248,-10,161,20,40,12],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"그리퍼 고정 조","kind":"box","geo":[1264,-15.5,151.5,6,3,8],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M2","name":"그리퍼 가동 조","kind":"box","geo":[1264,-4.5,151.5,6,3,8],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M2","name":"상부 비전 카메라","kind":"box","geo":[1300,-10,455,40,40,150],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M2","name":"상부 비전 렌즈","kind":"cyl","geo":[1300,-10,300,12,80,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M2","name":"비전 브래킷","kind":"box","geo":[1300,100,480,40,220,20],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"UV 헤드 암","kind":"box","geo":[1450,-40,235,120,18,18],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"UV LED 헤드 (365 nm)","kind":"cyl","geo":[1392,-40,175,15,60,"z"],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M2","name":"차광 덮개 (상승 위치)","kind":"box","geo":[1280,-10,280,120,110,4],"color":"eic","mat":"Si 모형 다이"},{"mod":"M2","name":"디스펜서 실린지","kind":"box","geo":[1360,60,330,20,20,110],"color":"white","mat":"SPCC 분체도장"},{"mod":"M2","name":"디스펜서 니들","kind":"cyl","geo":[1360,60,240,1,35,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M2","name":"디스펜서 Z 슬라이드","kind":"box","geo":[1360,85,360,30,20,180],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"광원 (1310/1550 nm)","kind":"box","geo":[1180,220,46,90,60,52],"color":"blue","mat":"수지"},{"mod":"M2","name":"광파워미터","kind":"box","geo":[1420,220,46,90,60,52],"color":"blue","mat":"수지"},{"mod":"M3","name":"레벨링 풋","kind":"cyl","geo":[1640,-260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M3","name":"레벨링 풋","kind":"cyl","geo":[1640,260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M3","name":"레벨링 풋","kind":"cyl","geo":[2160,-260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M3","name":"레벨링 풋","kind":"cyl","geo":[2160,260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M3","name":"베이스 플레이트","kind":"box","geo":[1900,0,10,600,600,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"프레임 기둥","kind":"box","geo":[1620,-280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"프레임 기둥","kind":"box","geo":[1620,280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"프레임 기둥","kind":"box","geo":[2180,-280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"프레임 기둥","kind":"box","geo":[2180,280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"상부 빔 (X)","kind":"box","geo":[1900,-280,680,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"상부 빔 (X)","kind":"box","geo":[1900,280,680,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"상부 빔 (Y)","kind":"box","geo":[1620,0,680,40,520,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"상부 빔 (Y)","kind":"box","geo":[2180,0,680,40,520,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"상판 커버","kind":"box","geo":[1900,0,702,600,600,4],"color":"white","mat":"SPCC 분체도장"},{"mod":"M3","name":"FFU (HEPA)","kind":"box","geo":[1900,40,734,400,300,60],"color":"white","mat":"SPCC 분체도장"},{"mod":"M3","name":"후면 패널","kind":"box","geo":[1900,298,360.0,520,4,660],"color":"white","mat":"SPCC 분체도장"},{"mod":"M3","name":"측면 관찰창","kind":"box","geo":[1602,0,360.0,4,520,640],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M3","name":"측면 관찰창","kind":"box","geo":[2198,0,360.0,4,520,640],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M3","name":"전면 도어 프레임 (상)","kind":"box","geo":[1900,-302,640,520,20,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"전면 도어 프레임 (하)","kind":"box","geo":[1900,-302,80,520,20,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"전면 도어 프레임 (측)","kind":"box","geo":[1650,-302,360.0,20,20,560],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"전면 도어 프레임 (측)","kind":"box","geo":[2150,-302,360.0,20,20,560],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"전면 도어 유리","kind":"box","geo":[1900,-302,360.0,480,4,520],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M3","name":"도어 손잡이","kind":"box","geo":[2115,-318,380,14,14,160],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M3","name":"하부 베이스 커버","kind":"box","geo":[1900,-298,50,520,4,60],"color":"white","mat":"SPCC 분체도장"},{"mod":"M3","name":"비상정지 받침","kind":"box","geo":[2130,-305,580,50,6,50],"color":"yellow","mat":"수지"},{"mod":"M3","name":"비상정지 버튼","kind":"cyl","geo":[2130,-308,580,15,14,"-y"],"color":"red","mat":"수지"},{"mod":"M3","name":"모듈 명판","kind":"box","geo":[1760,-313,675,200,2,26],"color":"teal","mat":"도장"},{"mod":"M3","name":"온도 스테이지 베이스 (수냉)","kind":"box","geo":[1900,0,50,180,140,60],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"TEC 모듈","kind":"box","geo":[1900,0,86,140,120,12],"color":"white","mat":"SPCC 분체도장"},{"mod":"M3","name":"Cu 균열판","kind":"box","geo":[1900,0,99.5,130,110,15],"color":"cu","mat":"무산소동"},{"mod":"M3","name":"표준 캐리어 CR-001","kind":"box","geo":[1900,0,112,120,100,10],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"기판 (모형)","kind":"box","geo":[1900,0,116.25,80,80,1.5],"color":"sub","mat":"FR-4 (모형)"},{"mod":"M3","name":"인터포저","kind":"box","geo":[1902,4,117.5,70,52,1.0],"color":"intp","mat":"Si (모형)"},{"mod":"M3","name":"ASIC","kind":"box","geo":[1920,15,119.5,22,22,3],"color":"asic","mat":"Si 모형 다이"},{"mod":"M3","name":"PIC (하부 다이)","kind":"box","geo":[1885,-10,119.5,30,15,3],"color":"pic","mat":"Si 모형 다이"},{"mod":"M3","name":"EIC (상부 다이)","kind":"box","geo":[1894,-10,122.5,14,11,3],"color":"eic","mat":"Si 모형 다이"},{"mod":"M3","name":"FAU","kind":"box","geo":[1864,-10,119.5,11,8,3],"color":"fau","mat":"유리 (FAU)"},{"mod":"M3","name":"광섬유 지지부","kind":"box","geo":[1900,77,110,80,40,6],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"광섬유 권취부","kind":"cyl","geo":[1880,77,113,12,4,"z"],"color":"fiberY","mat":"광섬유 (입력)"},{"mod":"M3","name":"입력 커넥터","kind":"box","geo":[1930,72,115.5,8,8,5],"color":"fiberY","mat":"광섬유 (입력)"},{"mod":"M3","name":"출력 커넥터","kind":"box","geo":[1942,82,115.5,8,8,5],"color":"fiberG","mat":"광섬유 (출력)"},{"mod":"M3","name":"프로브 매니퓰레이터 A","kind":"box","geo":[1750,-60,90,60,60,140],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M3","name":"프로브 암 A","kind":"box","geo":[1805,-60,150,60,10,10],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M3","name":"프로브 팁 A","kind":"cyl","geo":[1836,-60,118.5,0.8,31,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M3","name":"프로브 매니퓰레이터 B","kind":"box","geo":[2050,-60,90,60,60,140],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M3","name":"프로브 암 B","kind":"box","geo":[1995,-60,150,60,10,10],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M3","name":"프로브 팁 B","kind":"cyl","geo":[1964,-60,118.5,0.8,31,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M3","name":"외관 검사 카메라","kind":"box","geo":[1900,0,455,40,40,150],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M3","name":"검사 렌즈","kind":"cyl","geo":[1900,0,300,14,80,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M3","name":"카메라 브래킷","kind":"box","geo":[1900,110,480,40,220,20],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"광원","kind":"box","geo":[1680,220,46,70,50,52],"color":"blue","mat":"수지"},{"mod":"M3","name":"광파워미터","kind":"box","geo":[2120,220,46,70,50,52],"color":"blue","mat":"수지"},{"mod":"M3","name":"온도 센서 암","kind":"box","geo":[1960,60,160,10,10,90],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M3","name":"HMI 모니터 암","kind":"box","geo":[2230,-150,520,60,20,20],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M3","name":"HMI 모니터","kind":"box","geo":[2270,-170,520,20,360,230],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M3","name":"신호탑","kind":"box","geo":[2160,260,790,30,30,120],"color":"teal","mat":"도장"},{"mod":"DOCK","name":"도킹 핀 Ø8 H7/g6","kind":"cyl","geo":[400,-180,40,4,30,"x"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"DOCK","name":"도킹 핀 Ø8 H7/g6","kind":"cyl","geo":[400,180,40,4,30,"x"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"DOCK","name":"도킹 핀 Ø8 H7/g6","kind":"cyl","geo":[1000,-180,40,4,30,"x"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"DOCK","name":"도킹 핀 Ø8 H7/g6","kind":"cyl","geo":[1000,180,40,4,30,"x"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"DOCK","name":"도킹 핀 Ø8 H7/g6","kind":"cyl","geo":[1600,-180,40,4,30,"x"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"DOCK","name":"도킹 핀 Ø8 H7/g6","kind":"cyl","geo":[1600,180,40,4,30,"x"],"color":"steel","mat":"베어링강 / SCM"}];window.SIPAX_COL={"alu": [0.78, 0.8, 0.83], "aluD": [0.55, 0.58, 0.62], "white": [0.92, 0.93, 0.94], "black": [0.12, 0.13, 0.15], "glass": [0.8, 0.9, 0.95], "teal": [0.1, 0.62, 0.57], "steel": [0.7, 0.72, 0.75], "granite": [0.22, 0.24, 0.26], "red": [0.8, 0.1, 0.12], "yellow": [0.95, 0.75, 0.0], "sub": [0.3, 0.6, 0.48], "intp": [0.29, 0.33, 0.39], "asic": [0.79, 0.81, 0.84], "pic": [0.23, 0.51, 0.84], "eic": [0.55, 0.42, 0.88], "fau": [0.37, 0.85, 0.9], "inconel": [0.55, 0.52, 0.48], "aln": [0.85, 0.83, 0.75], "macor": [0.96, 0.95, 0.9], "cu": [0.8, 0.48, 0.25], "rubber": [0.08, 0.08, 0.09], "fiberY": [0.96, 0.84, 0.28], "fiberG": [0.5, 0.88, 0.54], "blue": [0.18, 0.44, 0.71], "sus": [0.82, 0.83, 0.84]};window.SIPAX_MODS={"PB": "클린 패스박스", "M1": "Module 1 · 다이 배치·TCB 접합", "M2": "Module 2 · FAU 광정렬·UV 고정", "M3": "Module 3 · 검사·열 평가", "DOCK": "도킹 인터페이스"};</script><script src="m2_model.js"></script>
+window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</script><script>(()=>{var ie=Object.create;var X=Object.defineProperty;var re=Object.getOwnPropertyDescriptor;var ae=Object.getOwnPropertyNames;var se=Object.getPrototypeOf,oe=Object.prototype.hasOwnProperty;var le=(l,e)=>()=>(e||l((e={exports:{}}).exports,e),e.exports);var ne=(l,e,t,r)=>{if(e&&typeof e=="object"||typeof e=="function")for(let a of ae(e))!oe.call(l,a)&&a!==t&&X(l,a,{get:()=>e[a],enumerable:!(r=re(e,a))||r.enumerable});return l};var S=(l,e,t)=>(t=l!=null?ie(se(l)):{},ne(e||!l||!l.__esModule?X(t,"default",{value:l,enumerable:!0}):t,l));var C=le((pe,q)=>{q.exports=window.THREE});var T=S(C(),1);var U={name:"CopyShader",uniforms:{tDiffuse:{value:null},opacity:{value:1}},vertexShader:`
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vUv = uv;
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+		}`,fragmentShader:`
+
+		uniform float opacity;
+
+		uniform sampler2D tDiffuse;
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vec4 texel = texture2D( tDiffuse, vUv );
+			gl_FragColor = opacity * texel;
+
+
+		}`};var E=S(C(),1);var y=S(C(),1),p=class{constructor(){this.isPass=!0,this.enabled=!0,this.needsSwap=!0,this.clear=!1,this.renderToScreen=!1}setSize(){}render(){console.error("THREE.Pass: .render() must be implemented in derived pass.")}dispose(){}},ue=new y.OrthographicCamera(-1,1,1,-1,0,1),W=class extends y.BufferGeometry{constructor(){super(),this.setAttribute("position",new y.Float32BufferAttribute([-1,3,0,-1,-1,0,3,-1,0],3)),this.setAttribute("uv",new y.Float32BufferAttribute([0,2,0,0,2,0],2))}},he=new W,M=class{constructor(e){this._mesh=new y.Mesh(he,e)}dispose(){this._mesh.geometry.dispose()}render(e){e.render(this._mesh,ue)}get material(){return this._mesh.material}set material(e){this._mesh.material=e}};var O=class extends p{constructor(e,t){super(),this.textureID=t!==void 0?t:"tDiffuse",e instanceof E.ShaderMaterial?(this.uniforms=e.uniforms,this.material=e):e&&(this.uniforms=E.UniformsUtils.clone(e.uniforms),this.material=new E.ShaderMaterial({name:e.name!==void 0?e.name:"unspecified",defines:Object.assign({},e.defines),uniforms:this.uniforms,vertexShader:e.vertexShader,fragmentShader:e.fragmentShader})),this.fsQuad=new M(this.material)}render(e,t,r){this.uniforms[this.textureID]&&(this.uniforms[this.textureID].value=r.texture),this.fsQuad.material=this.material,this.renderToScreen?(e.setRenderTarget(null),this.fsQuad.render(e)):(e.setRenderTarget(t),this.clear&&e.clear(e.autoClearColor,e.autoClearDepth,e.autoClearStencil),this.fsQuad.render(e))}dispose(){this.material.dispose(),this.fsQuad.dispose()}};var A=class extends p{constructor(e,t){super(),this.scene=e,this.camera=t,this.clear=!0,this.needsSwap=!1,this.inverse=!1}render(e,t,r){let a=e.getContext(),i=e.state;i.buffers.color.setMask(!1),i.buffers.depth.setMask(!1),i.buffers.color.setLocked(!0),i.buffers.depth.setLocked(!0);let n,h;this.inverse?(n=0,h=1):(n=1,h=0),i.buffers.stencil.setTest(!0),i.buffers.stencil.setOp(a.REPLACE,a.REPLACE,a.REPLACE),i.buffers.stencil.setFunc(a.ALWAYS,n,4294967295),i.buffers.stencil.setClear(h),i.buffers.stencil.setLocked(!0),e.setRenderTarget(r),this.clear&&e.clear(),e.render(this.scene,this.camera),e.setRenderTarget(t),this.clear&&e.clear(),e.render(this.scene,this.camera),i.buffers.color.setLocked(!1),i.buffers.depth.setLocked(!1),i.buffers.color.setMask(!0),i.buffers.depth.setMask(!0),i.buffers.stencil.setLocked(!1),i.buffers.stencil.setFunc(a.EQUAL,1,4294967295),i.buffers.stencil.setOp(a.KEEP,a.KEEP,a.KEEP),i.buffers.stencil.setLocked(!0)}},L=class extends p{constructor(){super(),this.needsSwap=!1}render(e){e.state.buffers.stencil.setLocked(!1),e.state.buffers.stencil.setTest(!1)}};var k=class{constructor(e,t){if(this.renderer=e,this._pixelRatio=e.getPixelRatio(),t===void 0){let r=e.getSize(new T.Vector2);this._width=r.width,this._height=r.height,t=new T.WebGLRenderTarget(this._width*this._pixelRatio,this._height*this._pixelRatio,{type:T.HalfFloatType}),t.texture.name="EffectComposer.rt1"}else this._width=t.width,this._height=t.height;this.renderTarget1=t,this.renderTarget2=t.clone(),this.renderTarget2.texture.name="EffectComposer.rt2",this.writeBuffer=this.renderTarget1,this.readBuffer=this.renderTarget2,this.renderToScreen=!0,this.passes=[],this.copyPass=new O(U),this.copyPass.material.blending=T.NoBlending,this.clock=new T.Clock}swapBuffers(){let e=this.readBuffer;this.readBuffer=this.writeBuffer,this.writeBuffer=e}addPass(e){this.passes.push(e),e.setSize(this._width*this._pixelRatio,this._height*this._pixelRatio)}insertPass(e,t){this.passes.splice(t,0,e),e.setSize(this._width*this._pixelRatio,this._height*this._pixelRatio)}removePass(e){let t=this.passes.indexOf(e);t!==-1&&this.passes.splice(t,1)}isLastEnabledPass(e){for(let t=e+1;t<this.passes.length;t++)if(this.passes[t].enabled)return!1;return!0}render(e){e===void 0&&(e=this.clock.getDelta());let t=this.renderer.getRenderTarget(),r=!1;for(let a=0,i=this.passes.length;a<i;a++){let n=this.passes[a];if(n.enabled!==!1){if(n.renderToScreen=this.renderToScreen&&this.isLastEnabledPass(a),n.render(this.renderer,this.writeBuffer,this.readBuffer,e,r),n.needsSwap){if(r){let h=this.renderer.getContext(),o=this.renderer.state.buffers.stencil;o.setFunc(h.NOTEQUAL,1,4294967295),this.copyPass.render(this.renderer,this.writeBuffer,this.readBuffer,e),o.setFunc(h.EQUAL,1,4294967295)}this.swapBuffers()}A!==void 0&&(n instanceof A?r=!0:n instanceof L&&(r=!1))}}this.renderer.setRenderTarget(t)}reset(e){if(e===void 0){let t=this.renderer.getSize(new T.Vector2);this._pixelRatio=this.renderer.getPixelRatio(),this._width=t.width,this._height=t.height,e=this.renderTarget1.clone(),e.setSize(this._width*this._pixelRatio,this._height*this._pixelRatio)}this.renderTarget1.dispose(),this.renderTarget2.dispose(),this.renderTarget1=e,this.renderTarget2=e.clone(),this.writeBuffer=this.renderTarget1,this.readBuffer=this.renderTarget2}setSize(e,t){this._width=e,this._height=t;let r=this._width*this._pixelRatio,a=this._height*this._pixelRatio;this.renderTarget1.setSize(r,a),this.renderTarget2.setSize(r,a);for(let i=0;i<this.passes.length;i++)this.passes[i].setSize(r,a)}setPixelRatio(e){this._pixelRatio=e,this.setSize(this._width,this._height)}dispose(){this.renderTarget1.dispose(),this.renderTarget2.dispose(),this.copyPass.dispose()}};var Y=S(C(),1);var Q=class extends p{constructor(e,t,r=null,a=null,i=null){super(),this.scene=e,this.camera=t,this.overrideMaterial=r,this.clearColor=a,this.clearAlpha=i,this.clear=!0,this.clearDepth=!1,this.needsSwap=!1,this._oldClearColor=new Y.Color}render(e,t,r){let a=e.autoClear;e.autoClear=!1;let i,n;this.overrideMaterial!==null&&(n=this.scene.overrideMaterial,this.scene.overrideMaterial=this.overrideMaterial),this.clearColor!==null&&(e.getClearColor(this._oldClearColor),e.setClearColor(this.clearColor)),this.clearAlpha!==null&&(i=e.getClearAlpha(),e.setClearAlpha(this.clearAlpha)),this.clearDepth==!0&&e.clearDepth(),e.setRenderTarget(this.renderToScreen?null:r),this.clear===!0&&e.clear(e.autoClearColor,e.autoClearDepth,e.autoClearStencil),e.render(this.scene,this.camera),this.clearColor!==null&&e.setClearColor(this._oldClearColor),this.clearAlpha!==null&&e.setClearAlpha(i),this.overrideMaterial!==null&&(this.scene.overrideMaterial=n),e.autoClear=a}};var u=S(C(),1);var J=S(C(),1),$={name:"LuminosityHighPassShader",shaderID:"luminosityHighPass",uniforms:{tDiffuse:{value:null},luminosityThreshold:{value:1},smoothWidth:{value:1},defaultColor:{value:new J.Color(0)},defaultOpacity:{value:0}},vertexShader:`
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vUv = uv;
+
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+		}`,fragmentShader:`
+
+		uniform sampler2D tDiffuse;
+		uniform vec3 defaultColor;
+		uniform float defaultOpacity;
+		uniform float luminosityThreshold;
+		uniform float smoothWidth;
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vec4 texel = texture2D( tDiffuse, vUv );
+
+			vec3 luma = vec3( 0.299, 0.587, 0.114 );
+
+			float v = dot( texel.xyz, luma );
+
+			vec4 outputColor = vec4( defaultColor.rgb, defaultOpacity );
+
+			float alpha = smoothstep( luminosityThreshold, luminosityThreshold + smoothWidth, v );
+
+			gl_FragColor = mix( outputColor, texel, alpha );
+
+		}`};var R=class l extends p{constructor(e,t,r,a){super(),this.strength=t!==void 0?t:1,this.radius=r,this.threshold=a,this.resolution=e!==void 0?new u.Vector2(e.x,e.y):new u.Vector2(256,256),this.clearColor=new u.Color(0,0,0),this.renderTargetsHorizontal=[],this.renderTargetsVertical=[],this.nMips=5;let i=Math.round(this.resolution.x/2),n=Math.round(this.resolution.y/2);this.renderTargetBright=new u.WebGLRenderTarget(i,n,{type:u.HalfFloatType}),this.renderTargetBright.texture.name="UnrealBloomPass.bright",this.renderTargetBright.texture.generateMipmaps=!1;for(let d=0;d<this.nMips;d++){let v=new u.WebGLRenderTarget(i,n,{type:u.HalfFloatType});v.texture.name="UnrealBloomPass.h"+d,v.texture.generateMipmaps=!1,this.renderTargetsHorizontal.push(v);let B=new u.WebGLRenderTarget(i,n,{type:u.HalfFloatType});B.texture.name="UnrealBloomPass.v"+d,B.texture.generateMipmaps=!1,this.renderTargetsVertical.push(B),i=Math.round(i/2),n=Math.round(n/2)}let h=$;this.highPassUniforms=u.UniformsUtils.clone(h.uniforms),this.highPassUniforms.luminosityThreshold.value=a,this.highPassUniforms.smoothWidth.value=.01,this.materialHighPassFilter=new u.ShaderMaterial({uniforms:this.highPassUniforms,vertexShader:h.vertexShader,fragmentShader:h.fragmentShader}),this.separableBlurMaterials=[];let o=[3,5,7,9,11];i=Math.round(this.resolution.x/2),n=Math.round(this.resolution.y/2);for(let d=0;d<this.nMips;d++)this.separableBlurMaterials.push(this.getSeperableBlurMaterial(o[d])),this.separableBlurMaterials[d].uniforms.invSize.value=new u.Vector2(1/i,1/n),i=Math.round(i/2),n=Math.round(n/2);this.compositeMaterial=this.getCompositeMaterial(this.nMips),this.compositeMaterial.uniforms.blurTexture1.value=this.renderTargetsVertical[0].texture,this.compositeMaterial.uniforms.blurTexture2.value=this.renderTargetsVertical[1].texture,this.compositeMaterial.uniforms.blurTexture3.value=this.renderTargetsVertical[2].texture,this.compositeMaterial.uniforms.blurTexture4.value=this.renderTargetsVertical[3].texture,this.compositeMaterial.uniforms.blurTexture5.value=this.renderTargetsVertical[4].texture,this.compositeMaterial.uniforms.bloomStrength.value=t,this.compositeMaterial.uniforms.bloomRadius.value=.1;let w=[1,.8,.6,.4,.2];this.compositeMaterial.uniforms.bloomFactors.value=w,this.bloomTintColors=[new u.Vector3(1,1,1),new u.Vector3(1,1,1),new u.Vector3(1,1,1),new u.Vector3(1,1,1),new u.Vector3(1,1,1)],this.compositeMaterial.uniforms.bloomTintColors.value=this.bloomTintColors;let g=U;this.copyUniforms=u.UniformsUtils.clone(g.uniforms),this.blendMaterial=new u.ShaderMaterial({uniforms:this.copyUniforms,vertexShader:g.vertexShader,fragmentShader:g.fragmentShader,blending:u.AdditiveBlending,depthTest:!1,depthWrite:!1,transparent:!0}),this.enabled=!0,this.needsSwap=!1,this._oldClearColor=new u.Color,this.oldClearAlpha=1,this.basic=new u.MeshBasicMaterial,this.fsQuad=new M(null)}dispose(){for(let e=0;e<this.renderTargetsHorizontal.length;e++)this.renderTargetsHorizontal[e].dispose();for(let e=0;e<this.renderTargetsVertical.length;e++)this.renderTargetsVertical[e].dispose();this.renderTargetBright.dispose();for(let e=0;e<this.separableBlurMaterials.length;e++)this.separableBlurMaterials[e].dispose();this.compositeMaterial.dispose(),this.blendMaterial.dispose(),this.basic.dispose(),this.fsQuad.dispose()}setSize(e,t){let r=Math.round(e/2),a=Math.round(t/2);this.renderTargetBright.setSize(r,a);for(let i=0;i<this.nMips;i++)this.renderTargetsHorizontal[i].setSize(r,a),this.renderTargetsVertical[i].setSize(r,a),this.separableBlurMaterials[i].uniforms.invSize.value=new u.Vector2(1/r,1/a),r=Math.round(r/2),a=Math.round(a/2)}render(e,t,r,a,i){e.getClearColor(this._oldClearColor),this.oldClearAlpha=e.getClearAlpha();let n=e.autoClear;e.autoClear=!1,e.setClearColor(this.clearColor,0),i&&e.state.buffers.stencil.setTest(!1),this.renderToScreen&&(this.fsQuad.material=this.basic,this.basic.map=r.texture,e.setRenderTarget(null),e.clear(),this.fsQuad.render(e)),this.highPassUniforms.tDiffuse.value=r.texture,this.highPassUniforms.luminosityThreshold.value=this.threshold,this.fsQuad.material=this.materialHighPassFilter,e.setRenderTarget(this.renderTargetBright),e.clear(),this.fsQuad.render(e);let h=this.renderTargetBright;for(let o=0;o<this.nMips;o++)this.fsQuad.material=this.separableBlurMaterials[o],this.separableBlurMaterials[o].uniforms.colorTexture.value=h.texture,this.separableBlurMaterials[o].uniforms.direction.value=l.BlurDirectionX,e.setRenderTarget(this.renderTargetsHorizontal[o]),e.clear(),this.fsQuad.render(e),this.separableBlurMaterials[o].uniforms.colorTexture.value=this.renderTargetsHorizontal[o].texture,this.separableBlurMaterials[o].uniforms.direction.value=l.BlurDirectionY,e.setRenderTarget(this.renderTargetsVertical[o]),e.clear(),this.fsQuad.render(e),h=this.renderTargetsVertical[o];this.fsQuad.material=this.compositeMaterial,this.compositeMaterial.uniforms.bloomStrength.value=this.strength,this.compositeMaterial.uniforms.bloomRadius.value=this.radius,this.compositeMaterial.uniforms.bloomTintColors.value=this.bloomTintColors,e.setRenderTarget(this.renderTargetsHorizontal[0]),e.clear(),this.fsQuad.render(e),this.fsQuad.material=this.blendMaterial,this.copyUniforms.tDiffuse.value=this.renderTargetsHorizontal[0].texture,i&&e.state.buffers.stencil.setTest(!0),this.renderToScreen?(e.setRenderTarget(null),this.fsQuad.render(e)):(e.setRenderTarget(r),this.fsQuad.render(e)),e.setClearColor(this._oldClearColor,this.oldClearAlpha),e.autoClear=n}getSeperableBlurMaterial(e){let t=[];for(let r=0;r<e;r++)t.push(.39894*Math.exp(-.5*r*r/(e*e))/e);return new u.ShaderMaterial({defines:{KERNEL_RADIUS:e},uniforms:{colorTexture:{value:null},invSize:{value:new u.Vector2(.5,.5)},direction:{value:new u.Vector2(.5,.5)},gaussianCoefficients:{value:t}},vertexShader:`varying vec2 vUv;
+				void main() {
+					vUv = uv;
+					gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+				}`,fragmentShader:`#include <common>
+				varying vec2 vUv;
+				uniform sampler2D colorTexture;
+				uniform vec2 invSize;
+				uniform vec2 direction;
+				uniform float gaussianCoefficients[KERNEL_RADIUS];
+
+				void main() {
+					float weightSum = gaussianCoefficients[0];
+					vec3 diffuseSum = texture2D( colorTexture, vUv ).rgb * weightSum;
+					for( int i = 1; i < KERNEL_RADIUS; i ++ ) {
+						float x = float(i);
+						float w = gaussianCoefficients[i];
+						vec2 uvOffset = direction * invSize * x;
+						vec3 sample1 = texture2D( colorTexture, vUv + uvOffset ).rgb;
+						vec3 sample2 = texture2D( colorTexture, vUv - uvOffset ).rgb;
+						diffuseSum += (sample1 + sample2) * w;
+						weightSum += 2.0 * w;
+					}
+					gl_FragColor = vec4(diffuseSum/weightSum, 1.0);
+				}`})}getCompositeMaterial(e){return new u.ShaderMaterial({defines:{NUM_MIPS:e},uniforms:{blurTexture1:{value:null},blurTexture2:{value:null},blurTexture3:{value:null},blurTexture4:{value:null},blurTexture5:{value:null},bloomStrength:{value:1},bloomFactors:{value:null},bloomTintColors:{value:null},bloomRadius:{value:0}},vertexShader:`varying vec2 vUv;
+				void main() {
+					vUv = uv;
+					gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+				}`,fragmentShader:`varying vec2 vUv;
+				uniform sampler2D blurTexture1;
+				uniform sampler2D blurTexture2;
+				uniform sampler2D blurTexture3;
+				uniform sampler2D blurTexture4;
+				uniform sampler2D blurTexture5;
+				uniform float bloomStrength;
+				uniform float bloomRadius;
+				uniform float bloomFactors[NUM_MIPS];
+				uniform vec3 bloomTintColors[NUM_MIPS];
+
+				float lerpBloomFactor(const in float factor) {
+					float mirrorFactor = 1.2 - factor;
+					return mix(factor, mirrorFactor, bloomRadius);
+				}
+
+				void main() {
+					gl_FragColor = bloomStrength * ( lerpBloomFactor(bloomFactors[0]) * vec4(bloomTintColors[0], 1.0) * texture2D(blurTexture1, vUv) +
+						lerpBloomFactor(bloomFactors[1]) * vec4(bloomTintColors[1], 1.0) * texture2D(blurTexture2, vUv) +
+						lerpBloomFactor(bloomFactors[2]) * vec4(bloomTintColors[2], 1.0) * texture2D(blurTexture3, vUv) +
+						lerpBloomFactor(bloomFactors[3]) * vec4(bloomTintColors[3], 1.0) * texture2D(blurTexture4, vUv) +
+						lerpBloomFactor(bloomFactors[4]) * vec4(bloomTintColors[4], 1.0) * texture2D(blurTexture5, vUv) );
+				}`})}};R.BlurDirectionX=new u.Vector2(1,0);R.BlurDirectionY=new u.Vector2(0,1);var m=S(C(),1);var ee={name:"OutputShader",uniforms:{tDiffuse:{value:null},toneMappingExposure:{value:1}},vertexShader:`
+		precision highp float;
+
+		uniform mat4 modelViewMatrix;
+		uniform mat4 projectionMatrix;
+
+		attribute vec3 position;
+		attribute vec2 uv;
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vUv = uv;
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+		}`,fragmentShader:`
+	
+		precision highp float;
+
+		uniform sampler2D tDiffuse;
+
+		#include <tonemapping_pars_fragment>
+		#include <colorspace_pars_fragment>
+
+		varying vec2 vUv;
+
+		void main() {
+
+			gl_FragColor = texture2D( tDiffuse, vUv );
+
+			// tone mapping
+
+			#ifdef LINEAR_TONE_MAPPING
+
+				gl_FragColor.rgb = LinearToneMapping( gl_FragColor.rgb );
+
+			#elif defined( REINHARD_TONE_MAPPING )
+
+				gl_FragColor.rgb = ReinhardToneMapping( gl_FragColor.rgb );
+
+			#elif defined( CINEON_TONE_MAPPING )
+
+				gl_FragColor.rgb = OptimizedCineonToneMapping( gl_FragColor.rgb );
+
+			#elif defined( ACES_FILMIC_TONE_MAPPING )
+
+				gl_FragColor.rgb = ACESFilmicToneMapping( gl_FragColor.rgb );
+
+			#elif defined( AGX_TONE_MAPPING )
+
+				gl_FragColor.rgb = AgXToneMapping( gl_FragColor.rgb );
+
+			#endif
+
+			// color space
+
+			#ifdef SRGB_TRANSFER
+
+				gl_FragColor = sRGBTransferOETF( gl_FragColor );
+
+			#endif
+
+		}`};var G=class extends p{constructor(){super();let e=ee;this.uniforms=m.UniformsUtils.clone(e.uniforms),this.material=new m.RawShaderMaterial({name:e.name,uniforms:this.uniforms,vertexShader:e.vertexShader,fragmentShader:e.fragmentShader}),this.fsQuad=new M(this.material),this._outputColorSpace=null,this._toneMapping=null}render(e,t,r){this.uniforms.tDiffuse.value=r.texture,this.uniforms.toneMappingExposure.value=e.toneMappingExposure,(this._outputColorSpace!==e.outputColorSpace||this._toneMapping!==e.toneMapping)&&(this._outputColorSpace=e.outputColorSpace,this._toneMapping=e.toneMapping,this.material.defines={},m.ColorManagement.getTransfer(this._outputColorSpace)===m.SRGBTransfer&&(this.material.defines.SRGB_TRANSFER=""),this._toneMapping===m.LinearToneMapping?this.material.defines.LINEAR_TONE_MAPPING="":this._toneMapping===m.ReinhardToneMapping?this.material.defines.REINHARD_TONE_MAPPING="":this._toneMapping===m.CineonToneMapping?this.material.defines.CINEON_TONE_MAPPING="":this._toneMapping===m.ACESFilmicToneMapping?this.material.defines.ACES_FILMIC_TONE_MAPPING="":this._toneMapping===m.AgXToneMapping&&(this.material.defines.AGX_TONE_MAPPING=""),this.material.needsUpdate=!0),this.renderToScreen===!0?(e.setRenderTarget(null),this.fsQuad.render(e)):(e.setRenderTarget(t),this.clear&&e.clear(e.autoClearColor,e.autoClearDepth,e.autoClearStencil),this.fsQuad.render(e))}dispose(){this.material.dispose(),this.fsQuad.dispose()}};var c=S(C(),1);var te={name:"BokehShader",defines:{DEPTH_PACKING:1,PERSPECTIVE_CAMERA:1},uniforms:{tColor:{value:null},tDepth:{value:null},focus:{value:1},aspect:{value:1},aperture:{value:.025},maxblur:{value:.01},nearClip:{value:1},farClip:{value:1e3}},vertexShader:`
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vUv = uv;
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+		}`,fragmentShader:`
+
+		#include <common>
+
+		varying vec2 vUv;
+
+		uniform sampler2D tColor;
+		uniform sampler2D tDepth;
+
+		uniform float maxblur; // max blur amount
+		uniform float aperture; // aperture - bigger values for shallower depth of field
+
+		uniform float nearClip;
+		uniform float farClip;
+
+		uniform float focus;
+		uniform float aspect;
+
+		#include <packing>
+
+		float getDepth( const in vec2 screenPosition ) {
+			#if DEPTH_PACKING == 1
+			return unpackRGBAToDepth( texture2D( tDepth, screenPosition ) );
+			#else
+			return texture2D( tDepth, screenPosition ).x;
+			#endif
+		}
+
+		float getViewZ( const in float depth ) {
+			#if PERSPECTIVE_CAMERA == 1
+			return perspectiveDepthToViewZ( depth, nearClip, farClip );
+			#else
+			return orthographicDepthToViewZ( depth, nearClip, farClip );
+			#endif
+		}
+
+
+		void main() {
+
+			vec2 aspectcorrect = vec2( 1.0, aspect );
+
+			float viewZ = getViewZ( getDepth( vUv ) );
+
+			float factor = ( focus + viewZ ); // viewZ is <= 0, so this is a difference equation
+
+			vec2 dofblur = vec2 ( clamp( factor * aperture, -maxblur, maxblur ) );
+
+			vec2 dofblur9 = dofblur * 0.9;
+			vec2 dofblur7 = dofblur * 0.7;
+			vec2 dofblur4 = dofblur * 0.4;
+
+			vec4 col = vec4( 0.0 );
+
+			col += texture2D( tColor, vUv.xy );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.0,   0.4  ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.15,  0.37 ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.29,  0.29 ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.37,  0.15 ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.40,  0.0  ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.37, -0.15 ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.29, -0.29 ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.15, -0.37 ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.0,  -0.4  ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.15,  0.37 ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.29,  0.29 ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.37,  0.15 ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.4,   0.0  ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.37, -0.15 ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.29, -0.29 ) * aspectcorrect ) * dofblur );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.15, -0.37 ) * aspectcorrect ) * dofblur );
+
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.15,  0.37 ) * aspectcorrect ) * dofblur9 );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.37,  0.15 ) * aspectcorrect ) * dofblur9 );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.37, -0.15 ) * aspectcorrect ) * dofblur9 );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.15, -0.37 ) * aspectcorrect ) * dofblur9 );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.15,  0.37 ) * aspectcorrect ) * dofblur9 );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.37,  0.15 ) * aspectcorrect ) * dofblur9 );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.37, -0.15 ) * aspectcorrect ) * dofblur9 );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.15, -0.37 ) * aspectcorrect ) * dofblur9 );
+
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.29,  0.29 ) * aspectcorrect ) * dofblur7 );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.40,  0.0  ) * aspectcorrect ) * dofblur7 );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.29, -0.29 ) * aspectcorrect ) * dofblur7 );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.0,  -0.4  ) * aspectcorrect ) * dofblur7 );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.29,  0.29 ) * aspectcorrect ) * dofblur7 );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.4,   0.0  ) * aspectcorrect ) * dofblur7 );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.29, -0.29 ) * aspectcorrect ) * dofblur7 );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.0,   0.4  ) * aspectcorrect ) * dofblur7 );
+
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.29,  0.29 ) * aspectcorrect ) * dofblur4 );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.4,   0.0  ) * aspectcorrect ) * dofblur4 );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.29, -0.29 ) * aspectcorrect ) * dofblur4 );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.0,  -0.4  ) * aspectcorrect ) * dofblur4 );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.29,  0.29 ) * aspectcorrect ) * dofblur4 );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.4,   0.0  ) * aspectcorrect ) * dofblur4 );
+			col += texture2D( tColor, vUv.xy + ( vec2( -0.29, -0.29 ) * aspectcorrect ) * dofblur4 );
+			col += texture2D( tColor, vUv.xy + ( vec2(  0.0,   0.4  ) * aspectcorrect ) * dofblur4 );
+
+			gl_FragColor = col / 41.0;
+			gl_FragColor.a = 1.0;
+
+		}`};var j=class extends p{constructor(e,t,r){super(),this.scene=e,this.camera=t;let a=r.focus!==void 0?r.focus:1,i=r.aperture!==void 0?r.aperture:.025,n=r.maxblur!==void 0?r.maxblur:1;this.renderTargetDepth=new c.WebGLRenderTarget(1,1,{minFilter:c.NearestFilter,magFilter:c.NearestFilter,type:c.HalfFloatType}),this.renderTargetDepth.texture.name="BokehPass.depth",this.materialDepth=new c.MeshDepthMaterial,this.materialDepth.depthPacking=c.RGBADepthPacking,this.materialDepth.blending=c.NoBlending;let h=te,o=c.UniformsUtils.clone(h.uniforms);o.tDepth.value=this.renderTargetDepth.texture,o.focus.value=a,o.aspect.value=t.aspect,o.aperture.value=i,o.maxblur.value=n,o.nearClip.value=t.near,o.farClip.value=t.far,this.materialBokeh=new c.ShaderMaterial({defines:Object.assign({},h.defines),uniforms:o,vertexShader:h.vertexShader,fragmentShader:h.fragmentShader}),this.uniforms=o,this.fsQuad=new M(this.materialBokeh),this._oldClearColor=new c.Color}render(e,t,r){this.scene.overrideMaterial=this.materialDepth,e.getClearColor(this._oldClearColor);let a=e.getClearAlpha(),i=e.autoClear;e.autoClear=!1,e.setClearColor(16777215),e.setClearAlpha(1),e.setRenderTarget(this.renderTargetDepth),e.clear(),e.render(this.scene,this.camera),this.uniforms.tColor.value=r.texture,this.uniforms.nearClip.value=this.camera.near,this.uniforms.farClip.value=this.camera.far,this.renderToScreen?(e.setRenderTarget(null),this.fsQuad.render(e)):(e.setRenderTarget(t),e.clear(),this.fsQuad.render(e)),this.scene.overrideMaterial=null,e.setClearColor(this._oldClearColor),e.setClearAlpha(a),e.autoClear=i}setSize(e,t){this.materialBokeh.uniforms.aspect.value=e/t,this.renderTargetDepth.setSize(e,t)}dispose(){this.renderTargetDepth.dispose(),this.materialDepth.dispose(),this.materialBokeh.dispose(),this.fsQuad.dispose()}};var s=S(C(),1);var N=S(C(),1),F={name:"SAOShader",defines:{NUM_SAMPLES:7,NUM_RINGS:4,DIFFUSE_TEXTURE:0,PERSPECTIVE_CAMERA:1},uniforms:{tDepth:{value:null},tDiffuse:{value:null},tNormal:{value:null},size:{value:new N.Vector2(512,512)},cameraNear:{value:1},cameraFar:{value:100},cameraProjectionMatrix:{value:new N.Matrix4},cameraInverseProjectionMatrix:{value:new N.Matrix4},scale:{value:1},intensity:{value:.1},bias:{value:.5},minResolution:{value:0},kernelRadius:{value:100},randomSeed:{value:0}},vertexShader:`
+
+		varying vec2 vUv;
+
+		void main() {
+			vUv = uv;
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+		}`,fragmentShader:`
+		#include <common>
+
+		varying vec2 vUv;
+
+		#if DIFFUSE_TEXTURE == 1
+		uniform sampler2D tDiffuse;
+		#endif
+
+		uniform highp sampler2D tDepth;
+		uniform highp sampler2D tNormal;
+
+		uniform float cameraNear;
+		uniform float cameraFar;
+		uniform mat4 cameraProjectionMatrix;
+		uniform mat4 cameraInverseProjectionMatrix;
+
+		uniform float scale;
+		uniform float intensity;
+		uniform float bias;
+		uniform float kernelRadius;
+		uniform float minResolution;
+		uniform vec2 size;
+		uniform float randomSeed;
+
+		// RGBA depth
+
+		#include <packing>
+
+		vec4 getDefaultColor( const in vec2 screenPosition ) {
+			#if DIFFUSE_TEXTURE == 1
+			return texture2D( tDiffuse, vUv );
+			#else
+			return vec4( 1.0 );
+			#endif
+		}
+
+		float getDepth( const in vec2 screenPosition ) {
+			return texture2D( tDepth, screenPosition ).x;
+		}
+
+		float getViewZ( const in float depth ) {
+			#if PERSPECTIVE_CAMERA == 1
+			return perspectiveDepthToViewZ( depth, cameraNear, cameraFar );
+			#else
+			return orthographicDepthToViewZ( depth, cameraNear, cameraFar );
+			#endif
+		}
+
+		vec3 getViewPosition( const in vec2 screenPosition, const in float depth, const in float viewZ ) {
+			float clipW = cameraProjectionMatrix[2][3] * viewZ + cameraProjectionMatrix[3][3];
+			vec4 clipPosition = vec4( ( vec3( screenPosition, depth ) - 0.5 ) * 2.0, 1.0 );
+			clipPosition *= clipW; // unprojection.
+
+			return ( cameraInverseProjectionMatrix * clipPosition ).xyz;
+		}
+
+		vec3 getViewNormal( const in vec3 viewPosition, const in vec2 screenPosition ) {
+			return unpackRGBToNormal( texture2D( tNormal, screenPosition ).xyz );
+		}
+
+		float scaleDividedByCameraFar;
+		float minResolutionMultipliedByCameraFar;
+
+		float getOcclusion( const in vec3 centerViewPosition, const in vec3 centerViewNormal, const in vec3 sampleViewPosition ) {
+			vec3 viewDelta = sampleViewPosition - centerViewPosition;
+			float viewDistance = length( viewDelta );
+			float scaledScreenDistance = scaleDividedByCameraFar * viewDistance;
+
+			return max(0.0, (dot(centerViewNormal, viewDelta) - minResolutionMultipliedByCameraFar) / scaledScreenDistance - bias) / (1.0 + pow2( scaledScreenDistance ) );
+		}
+
+		// moving costly divides into consts
+		const float ANGLE_STEP = PI2 * float( NUM_RINGS ) / float( NUM_SAMPLES );
+		const float INV_NUM_SAMPLES = 1.0 / float( NUM_SAMPLES );
+
+		float getAmbientOcclusion( const in vec3 centerViewPosition ) {
+			// precompute some variables require in getOcclusion.
+			scaleDividedByCameraFar = scale / cameraFar;
+			minResolutionMultipliedByCameraFar = minResolution * cameraFar;
+			vec3 centerViewNormal = getViewNormal( centerViewPosition, vUv );
+
+			// jsfiddle that shows sample pattern: https://jsfiddle.net/a16ff1p7/
+			float angle = rand( vUv + randomSeed ) * PI2;
+			vec2 radius = vec2( kernelRadius * INV_NUM_SAMPLES ) / size;
+			vec2 radiusStep = radius;
+
+			float occlusionSum = 0.0;
+			float weightSum = 0.0;
+
+			for( int i = 0; i < NUM_SAMPLES; i ++ ) {
+				vec2 sampleUv = vUv + vec2( cos( angle ), sin( angle ) ) * radius;
+				radius += radiusStep;
+				angle += ANGLE_STEP;
+
+				float sampleDepth = getDepth( sampleUv );
+				if( sampleDepth >= ( 1.0 - EPSILON ) ) {
+					continue;
+				}
+
+				float sampleViewZ = getViewZ( sampleDepth );
+				vec3 sampleViewPosition = getViewPosition( sampleUv, sampleDepth, sampleViewZ );
+				occlusionSum += getOcclusion( centerViewPosition, centerViewNormal, sampleViewPosition );
+				weightSum += 1.0;
+			}
+
+			if( weightSum == 0.0 ) discard;
+
+			return occlusionSum * ( intensity / weightSum );
+		}
+
+		void main() {
+			float centerDepth = getDepth( vUv );
+			if( centerDepth >= ( 1.0 - EPSILON ) ) {
+				discard;
+			}
+
+			float centerViewZ = getViewZ( centerDepth );
+			vec3 viewPosition = getViewPosition( vUv, centerDepth, centerViewZ );
+
+			float ambientOcclusion = getAmbientOcclusion( viewPosition );
+
+			gl_FragColor = getDefaultColor( vUv );
+			gl_FragColor.xyz *=  1.0 - ambientOcclusion;
+		}`};var K=S(C(),1),P={name:"DepthLimitedBlurShader",defines:{KERNEL_RADIUS:4,DEPTH_PACKING:1,PERSPECTIVE_CAMERA:1},uniforms:{tDiffuse:{value:null},size:{value:new K.Vector2(512,512)},sampleUvOffsets:{value:[new K.Vector2(0,0)]},sampleWeights:{value:[1]},tDepth:{value:null},cameraNear:{value:10},cameraFar:{value:1e3},depthCutoff:{value:10}},vertexShader:`
+
+		#include <common>
+
+		uniform vec2 size;
+
+		varying vec2 vUv;
+		varying vec2 vInvSize;
+
+		void main() {
+			vUv = uv;
+			vInvSize = 1.0 / size;
+
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+		}`,fragmentShader:`
+
+		#include <common>
+		#include <packing>
+
+		uniform sampler2D tDiffuse;
+		uniform sampler2D tDepth;
+
+		uniform float cameraNear;
+		uniform float cameraFar;
+		uniform float depthCutoff;
+
+		uniform vec2 sampleUvOffsets[ KERNEL_RADIUS + 1 ];
+		uniform float sampleWeights[ KERNEL_RADIUS + 1 ];
+
+		varying vec2 vUv;
+		varying vec2 vInvSize;
+
+		float getDepth( const in vec2 screenPosition ) {
+			#if DEPTH_PACKING == 1
+			return unpackRGBAToDepth( texture2D( tDepth, screenPosition ) );
+			#else
+			return texture2D( tDepth, screenPosition ).x;
+			#endif
+		}
+
+		float getViewZ( const in float depth ) {
+			#if PERSPECTIVE_CAMERA == 1
+			return perspectiveDepthToViewZ( depth, cameraNear, cameraFar );
+			#else
+			return orthographicDepthToViewZ( depth, cameraNear, cameraFar );
+			#endif
+		}
+
+		void main() {
+			float depth = getDepth( vUv );
+			if( depth >= ( 1.0 - EPSILON ) ) {
+				discard;
+			}
+
+			float centerViewZ = -getViewZ( depth );
+			bool rBreak = false, lBreak = false;
+
+			float weightSum = sampleWeights[0];
+			vec4 diffuseSum = texture2D( tDiffuse, vUv ) * weightSum;
+
+			for( int i = 1; i <= KERNEL_RADIUS; i ++ ) {
+
+				float sampleWeight = sampleWeights[i];
+				vec2 sampleUvOffset = sampleUvOffsets[i] * vInvSize;
+
+				vec2 sampleUv = vUv + sampleUvOffset;
+				float viewZ = -getViewZ( getDepth( sampleUv ) );
+
+				if( abs( viewZ - centerViewZ ) > depthCutoff ) rBreak = true;
+
+				if( ! rBreak ) {
+					diffuseSum += texture2D( tDiffuse, sampleUv ) * sampleWeight;
+					weightSum += sampleWeight;
+				}
+
+				sampleUv = vUv - sampleUvOffset;
+				viewZ = -getViewZ( getDepth( sampleUv ) );
+
+				if( abs( viewZ - centerViewZ ) > depthCutoff ) lBreak = true;
+
+				if( ! lBreak ) {
+					diffuseSum += texture2D( tDiffuse, sampleUv ) * sampleWeight;
+					weightSum += sampleWeight;
+				}
+
+			}
+
+			gl_FragColor = diffuseSum / weightSum;
+		}`},I={createSampleWeights:function(l,e){let t=[];for(let r=0;r<=l;r++)t.push(ce(r,e));return t},createSampleOffsets:function(l,e){let t=[];for(let r=0;r<=l;r++)t.push(e.clone().multiplyScalar(r));return t},configure:function(l,e,t,r){l.defines.KERNEL_RADIUS=e,l.uniforms.sampleUvOffsets.value=I.createSampleOffsets(e,r),l.uniforms.sampleWeights.value=I.createSampleWeights(e,t),l.needsUpdate=!0}};function ce(l,e){return Math.exp(-(l*l)/(2*(e*e)))/(Math.sqrt(2*Math.PI)*e)}var V=class l extends p{constructor(e,t,r=new s.Vector2(256,256)){super(),this.scene=e,this.camera=t,this.clear=!0,this.needsSwap=!1,this.originalClearColor=new s.Color,this._oldClearColor=new s.Color,this.oldClearAlpha=1,this.params={output:0,saoBias:.5,saoIntensity:.18,saoScale:1,saoKernelRadius:100,saoMinResolution:0,saoBlur:!0,saoBlurRadius:8,saoBlurStdDev:4,saoBlurDepthCutoff:.01},this.resolution=new s.Vector2(r.x,r.y),this.saoRenderTarget=new s.WebGLRenderTarget(this.resolution.x,this.resolution.y,{type:s.HalfFloatType}),this.blurIntermediateRenderTarget=this.saoRenderTarget.clone();let a=new s.DepthTexture;a.format=s.DepthStencilFormat,a.type=s.UnsignedInt248Type,this.normalRenderTarget=new s.WebGLRenderTarget(this.resolution.x,this.resolution.y,{minFilter:s.NearestFilter,magFilter:s.NearestFilter,type:s.HalfFloatType,depthTexture:a}),this.normalMaterial=new s.MeshNormalMaterial,this.normalMaterial.blending=s.NoBlending,this.saoMaterial=new s.ShaderMaterial({defines:Object.assign({},F.defines),fragmentShader:F.fragmentShader,vertexShader:F.vertexShader,uniforms:s.UniformsUtils.clone(F.uniforms)}),this.saoMaterial.extensions.derivatives=!0,this.saoMaterial.defines.PERSPECTIVE_CAMERA=this.camera.isPerspectiveCamera?1:0,this.saoMaterial.uniforms.tDepth.value=a,this.saoMaterial.uniforms.tNormal.value=this.normalRenderTarget.texture,this.saoMaterial.uniforms.size.value.set(this.resolution.x,this.resolution.y),this.saoMaterial.uniforms.cameraInverseProjectionMatrix.value.copy(this.camera.projectionMatrixInverse),this.saoMaterial.uniforms.cameraProjectionMatrix.value=this.camera.projectionMatrix,this.saoMaterial.blending=s.NoBlending,this.vBlurMaterial=new s.ShaderMaterial({uniforms:s.UniformsUtils.clone(P.uniforms),defines:Object.assign({},P.defines),vertexShader:P.vertexShader,fragmentShader:P.fragmentShader}),this.vBlurMaterial.defines.DEPTH_PACKING=0,this.vBlurMaterial.defines.PERSPECTIVE_CAMERA=this.camera.isPerspectiveCamera?1:0,this.vBlurMaterial.uniforms.tDiffuse.value=this.saoRenderTarget.texture,this.vBlurMaterial.uniforms.tDepth.value=a,this.vBlurMaterial.uniforms.size.value.set(this.resolution.x,this.resolution.y),this.vBlurMaterial.blending=s.NoBlending,this.hBlurMaterial=new s.ShaderMaterial({uniforms:s.UniformsUtils.clone(P.uniforms),defines:Object.assign({},P.defines),vertexShader:P.vertexShader,fragmentShader:P.fragmentShader}),this.hBlurMaterial.defines.DEPTH_PACKING=0,this.hBlurMaterial.defines.PERSPECTIVE_CAMERA=this.camera.isPerspectiveCamera?1:0,this.hBlurMaterial.uniforms.tDiffuse.value=this.blurIntermediateRenderTarget.texture,this.hBlurMaterial.uniforms.tDepth.value=a,this.hBlurMaterial.uniforms.size.value.set(this.resolution.x,this.resolution.y),this.hBlurMaterial.blending=s.NoBlending,this.materialCopy=new s.ShaderMaterial({uniforms:s.UniformsUtils.clone(U.uniforms),vertexShader:U.vertexShader,fragmentShader:U.fragmentShader,blending:s.NoBlending}),this.materialCopy.transparent=!0,this.materialCopy.depthTest=!1,this.materialCopy.depthWrite=!1,this.materialCopy.blending=s.CustomBlending,this.materialCopy.blendSrc=s.DstColorFactor,this.materialCopy.blendDst=s.ZeroFactor,this.materialCopy.blendEquation=s.AddEquation,this.materialCopy.blendSrcAlpha=s.DstAlphaFactor,this.materialCopy.blendDstAlpha=s.ZeroFactor,this.materialCopy.blendEquationAlpha=s.AddEquation,this.fsQuad=new M(null)}render(e,t,r){this.renderToScreen&&(this.materialCopy.blending=s.NoBlending,this.materialCopy.uniforms.tDiffuse.value=r.texture,this.materialCopy.needsUpdate=!0,this.renderPass(e,this.materialCopy,null)),e.getClearColor(this._oldClearColor),this.oldClearAlpha=e.getClearAlpha();let a=e.autoClear;e.autoClear=!1,this.saoMaterial.uniforms.bias.value=this.params.saoBias,this.saoMaterial.uniforms.intensity.value=this.params.saoIntensity,this.saoMaterial.uniforms.scale.value=this.params.saoScale,this.saoMaterial.uniforms.kernelRadius.value=this.params.saoKernelRadius,this.saoMaterial.uniforms.minResolution.value=this.params.saoMinResolution,this.saoMaterial.uniforms.cameraNear.value=this.camera.near,this.saoMaterial.uniforms.cameraFar.value=this.camera.far;let i=this.params.saoBlurDepthCutoff*(this.camera.far-this.camera.near);this.vBlurMaterial.uniforms.depthCutoff.value=i,this.hBlurMaterial.uniforms.depthCutoff.value=i,this.vBlurMaterial.uniforms.cameraNear.value=this.camera.near,this.vBlurMaterial.uniforms.cameraFar.value=this.camera.far,this.hBlurMaterial.uniforms.cameraNear.value=this.camera.near,this.hBlurMaterial.uniforms.cameraFar.value=this.camera.far,this.params.saoBlurRadius=Math.floor(this.params.saoBlurRadius),(this.prevStdDev!==this.params.saoBlurStdDev||this.prevNumSamples!==this.params.saoBlurRadius)&&(I.configure(this.vBlurMaterial,this.params.saoBlurRadius,this.params.saoBlurStdDev,new s.Vector2(0,1)),I.configure(this.hBlurMaterial,this.params.saoBlurRadius,this.params.saoBlurStdDev,new s.Vector2(1,0)),this.prevStdDev=this.params.saoBlurStdDev,this.prevNumSamples=this.params.saoBlurRadius),this.renderOverride(e,this.normalMaterial,this.normalRenderTarget,7829503,1),this.renderPass(e,this.saoMaterial,this.saoRenderTarget,16777215,1),this.params.saoBlur&&(this.renderPass(e,this.vBlurMaterial,this.blurIntermediateRenderTarget,16777215,1),this.renderPass(e,this.hBlurMaterial,this.saoRenderTarget,16777215,1));let n=this.materialCopy;this.params.output===l.OUTPUT.Normal?(this.materialCopy.uniforms.tDiffuse.value=this.normalRenderTarget.texture,this.materialCopy.needsUpdate=!0):(this.materialCopy.uniforms.tDiffuse.value=this.saoRenderTarget.texture,this.materialCopy.needsUpdate=!0),this.params.output===l.OUTPUT.Default?n.blending=s.CustomBlending:n.blending=s.NoBlending,this.renderPass(e,n,this.renderToScreen?null:r),e.setClearColor(this._oldClearColor,this.oldClearAlpha),e.autoClear=a}renderPass(e,t,r,a,i){e.getClearColor(this.originalClearColor);let n=e.getClearAlpha(),h=e.autoClear;e.setRenderTarget(r),e.autoClear=!1,a!=null&&(e.setClearColor(a),e.setClearAlpha(i||0),e.clear()),this.fsQuad.material=t,this.fsQuad.render(e),e.autoClear=h,e.setClearColor(this.originalClearColor),e.setClearAlpha(n)}renderOverride(e,t,r,a,i){e.getClearColor(this.originalClearColor);let n=e.getClearAlpha(),h=e.autoClear;e.setRenderTarget(r),e.autoClear=!1,a=t.clearColor||a,i=t.clearAlpha||i,a!=null&&(e.setClearColor(a),e.setClearAlpha(i||0),e.clear()),this.scene.overrideMaterial=t,e.render(this.scene,this.camera),this.scene.overrideMaterial=null,e.autoClear=h,e.setClearColor(this.originalClearColor),e.setClearAlpha(n)}setSize(e,t){this.saoRenderTarget.setSize(e,t),this.blurIntermediateRenderTarget.setSize(e,t),this.normalRenderTarget.setSize(e,t),this.saoMaterial.uniforms.size.value.set(e,t),this.saoMaterial.uniforms.cameraInverseProjectionMatrix.value.copy(this.camera.projectionMatrixInverse),this.saoMaterial.uniforms.cameraProjectionMatrix.value=this.camera.projectionMatrix,this.saoMaterial.needsUpdate=!0,this.vBlurMaterial.uniforms.size.value.set(e,t),this.vBlurMaterial.needsUpdate=!0,this.hBlurMaterial.uniforms.size.value.set(e,t),this.hBlurMaterial.needsUpdate=!0}dispose(){this.saoRenderTarget.dispose(),this.blurIntermediateRenderTarget.dispose(),this.normalRenderTarget.dispose(),this.normalMaterial.dispose(),this.saoMaterial.dispose(),this.vBlurMaterial.dispose(),this.hBlurMaterial.dispose(),this.materialCopy.dispose(),this.fsQuad.dispose()}};V.OUTPUT={Default:0,SAO:1,Normal:2};var _=S(C(),1),z=new _.Vector3;function b(l,e,t,r,a,i){let n=2*Math.PI*a/4,h=Math.max(i-2*a,0),o=Math.PI/4;z.copy(e),z[r]=0,z.normalize();let w=.5*n/(n+h),g=1-z.angleTo(l)/o;return Math.sign(z[t])===1?g*w:h/(n+h)+w+w*(1-g)}var H=class extends _.BoxGeometry{constructor(e=1,t=1,r=1,a=2,i=.1){if(a=a*2+1,i=Math.min(e/2,t/2,r/2,i),super(1,1,1,a,a,a),a===1)return;let n=this.toNonIndexed();this.index=null,this.attributes.position=n.attributes.position,this.attributes.normal=n.attributes.normal,this.attributes.uv=n.attributes.uv;let h=new _.Vector3,o=new _.Vector3,w=new _.Vector3(e,t,r).divideScalar(2).subScalar(i),g=this.attributes.position.array,d=this.attributes.normal.array,v=this.attributes.uv.array,B=g.length/6,f=new _.Vector3,Z=.5/a;for(let D=0,x=0;D<g.length;D+=3,x+=2)switch(h.fromArray(g,D),o.copy(h),o.x-=Math.sign(o.x)*Z,o.y-=Math.sign(o.y)*Z,o.z-=Math.sign(o.z)*Z,o.normalize(),g[D+0]=w.x*Math.sign(h.x)+o.x*i,g[D+1]=w.y*Math.sign(h.y)+o.y*i,g[D+2]=w.z*Math.sign(h.z)+o.z*i,d[D+0]=o.x,d[D+1]=o.y,d[D+2]=o.z,Math.floor(D/B)){case 0:f.set(1,0,0),v[x+0]=b(f,o,"z","y",i,r),v[x+1]=1-b(f,o,"y","z",i,t);break;case 1:f.set(-1,0,0),v[x+0]=1-b(f,o,"z","y",i,r),v[x+1]=1-b(f,o,"y","z",i,t);break;case 2:f.set(0,1,0),v[x+0]=1-b(f,o,"x","z",i,e),v[x+1]=b(f,o,"z","x",i,r);break;case 3:f.set(0,-1,0),v[x+0]=1-b(f,o,"x","z",i,e),v[x+1]=1-b(f,o,"z","x",i,r);break;case 4:f.set(0,0,1),v[x+0]=1-b(f,o,"x","y",i,e),v[x+1]=1-b(f,o,"y","x",i,t);break;case 5:f.set(0,0,-1),v[x+0]=b(f,o,"x","y",i,e),v[x+1]=1-b(f,o,"y","x",i,t);break}}};window.THREEX={EffectComposer:k,RenderPass:Q,UnrealBloomPass:R,OutputPass:G,BokehPass:j,SAOPass:V,RoundedBoxGeometry:H};})();
+</script>
+<script>window.SIPAX_PARTS=[{"mod":"PB","name":"패스박스 하우징","kind":"box","geo":[200,0,260,400,500,520],"color":"sus","mat":"SUS304"},{"mod":"PB","name":"내부 선반","kind":"box","geo":[200,0,120,340,420,8],"color":"sus","mat":"SUS304"},{"mod":"PB","name":"외측 문 (전면)","kind":"box","geo":[200,-253,270,330,6,420],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"PB","name":"외측 문 프레임","kind":"box","geo":[200,-258,270,350,6,440],"color":"teal","mat":"도장"},{"mod":"PB","name":"외측 문 손잡이","kind":"box","geo":[340,-268,270,14,14,120],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"PB","name":"내측 셔터 (M1 쪽)","kind":"box","geo":[402,0,200,6,300,200],"color":"yellow","mat":"수지"},{"mod":"PB","name":"HEPA 필터 유닛","kind":"box","geo":[200,0,545,300,300,50],"color":"white","mat":"SPCC 분체도장"},{"mod":"PB","name":"인터록 표시등","kind":"box","geo":[60,-255,470,30,4,30],"color":"teal","mat":"도장"},{"mod":"PB","name":"레벨링 풋","kind":"cyl","geo":[40,-200,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"PB","name":"레벨링 풋","kind":"cyl","geo":[360,-200,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"PB","name":"레벨링 풋","kind":"cyl","geo":[40,200,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"PB","name":"레벨링 풋","kind":"cyl","geo":[360,200,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M1","name":"레벨링 풋","kind":"cyl","geo":[440,-260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M1","name":"레벨링 풋","kind":"cyl","geo":[440,260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M1","name":"레벨링 풋","kind":"cyl","geo":[960,-260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M1","name":"레벨링 풋","kind":"cyl","geo":[960,260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M1","name":"베이스 플레이트","kind":"box","geo":[700,0,10,600,600,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"프레임 기둥","kind":"box","geo":[420,-280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"프레임 기둥","kind":"box","geo":[420,280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"프레임 기둥","kind":"box","geo":[980,-280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"프레임 기둥","kind":"box","geo":[980,280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"상부 빔 (X)","kind":"box","geo":[700,-280,680,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"상부 빔 (X)","kind":"box","geo":[700,280,680,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"상부 빔 (Y)","kind":"box","geo":[420,0,680,40,520,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"상부 빔 (Y)","kind":"box","geo":[980,0,680,40,520,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"상판 커버","kind":"box","geo":[700,0,702,600,600,4],"color":"white","mat":"SPCC 분체도장"},{"mod":"M1","name":"FFU (HEPA)","kind":"box","geo":[700,40,734,400,300,60],"color":"white","mat":"SPCC 분체도장"},{"mod":"M1","name":"후면 패널","kind":"box","geo":[700,298,360.0,520,4,660],"color":"white","mat":"SPCC 분체도장"},{"mod":"M1","name":"측면 관찰창","kind":"box","geo":[402,0,360.0,4,520,640],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M1","name":"측면 관찰창","kind":"box","geo":[998,0,360.0,4,520,640],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M1","name":"전면 도어 프레임 (상)","kind":"box","geo":[700,-302,640,520,20,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"전면 도어 프레임 (하)","kind":"box","geo":[700,-302,80,520,20,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"전면 도어 프레임 (측)","kind":"box","geo":[450,-302,360.0,20,20,560],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"전면 도어 프레임 (측)","kind":"box","geo":[950,-302,360.0,20,20,560],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"전면 도어 유리","kind":"box","geo":[700,-302,360.0,480,4,520],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M1","name":"도어 손잡이","kind":"box","geo":[915,-318,380,14,14,160],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M1","name":"하부 베이스 커버","kind":"box","geo":[700,-298,50,520,4,60],"color":"white","mat":"SPCC 분체도장"},{"mod":"M1","name":"비상정지 받침","kind":"box","geo":[930,-305,580,50,6,50],"color":"yellow","mat":"수지"},{"mod":"M1","name":"비상정지 버튼","kind":"cyl","geo":[930,-308,580,15,14,"-y"],"color":"red","mat":"수지"},{"mod":"M1","name":"모듈 명판","kind":"box","geo":[560,-313,675,200,2,26],"color":"teal","mat":"도장"},{"mod":"M1","name":"XY 스테이지 (Y축)","kind":"box","geo":[700,0,40,300,300,40],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M1","name":"XY 스테이지 (X축)","kind":"box","geo":[700,0,77.5,260,260,35],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"θ 스테이지","kind":"cyl","geo":[700,0,95,80,25,"z"],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M1","name":"캐리어 척 (진공)","kind":"box","geo":[700,0,127.5,140,110,15],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"표준 캐리어 CR-001","kind":"box","geo":[700,0,140,120,100,10],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"기판 (모형)","kind":"box","geo":[700,0,144.25,80,80,1.5],"color":"sub","mat":"FR-4 (모형)"},{"mod":"M1","name":"인터포저","kind":"box","geo":[702,4,145.5,70,52,1.0],"color":"intp","mat":"Si (모형)"},{"mod":"M1","name":"ASIC","kind":"box","geo":[720,15,147.5,22,22,3],"color":"asic","mat":"Si 모형 다이"},{"mod":"M1","name":"PIC (하부 다이)","kind":"box","geo":[685,-10,147.5,30,15,3],"color":"pic","mat":"Si 모형 다이"},{"mod":"M1","name":"EIC (상부 다이)","kind":"box","geo":[694,-10,150.5,14,11,3],"color":"eic","mat":"Si 모형 다이"},{"mod":"M1","name":"갠트리 빔","kind":"box","geo":[700,200,620,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"Z축 컬럼","kind":"box","geo":[700,160,470,80,60,260],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M1","name":"Z축 캐리지","kind":"box","geo":[700,115,360,60,30,120],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"헤드 암","kind":"box","geo":[700,70,315,70,70,10],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"본딩 헤드 어댑터","kind":"box","geo":[700,0,305,56,40,10],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"로드셀 50 N","kind":"cyl","geo":[700,0,285,15,15,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M1","name":"수냉 자켓","kind":"cyl","geo":[700,0,273,20,12,"z"],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"MACOR 단열재","kind":"cyl","geo":[700,0,263,20,10,"z"],"color":"macor","mat":"MACOR"},{"mod":"M1","name":"AlN 홀더","kind":"box","geo":[700,0,259,24,24,8],"color":"aln","mat":"AlN 세라믹"},{"mod":"M1","name":"펄스 히터 툴 플랜지","kind":"box","geo":[700,0,253.5,24,24,3],"color":"inconel","mat":"Inconel 718"},{"mod":"M1","name":"펄스 히터 툴 팁 (10×10)","kind":"box","geo":[700,0,248.5,10,10,7],"color":"inconel","mat":"Inconel 718"},{"mod":"M1","name":"냉각수 피팅","kind":"cyl","geo":[678,0,279,3,8,"-x"],"color":"blue","mat":"수지"},{"mod":"M1","name":"냉각수 피팅","kind":"cyl","geo":[722,0,279,3,8,"x"],"color":"blue","mat":"수지"},{"mod":"M1","name":"듀얼 비전 카메라","kind":"box","geo":[530,20,360,60,60,120],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M1","name":"텔레센트릭 렌즈","kind":"cyl","geo":[530,20,260,14,40,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M1","name":"동축 조명 / 빔스플리터","kind":"box","geo":[530,20,248,40,40,24],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M1","name":"카메라 브래킷","kind":"box","geo":[475,20,400,110,20,20],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"업룩 카메라","kind":"box","geo":[880,-60,55,60,60,70],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M1","name":"업룩 렌즈","kind":"cyl","geo":[880,-60,90,12,20,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M1","name":"다이 트레이 홀더","kind":"box","geo":[915,60,110,20,20,160],"color":"alu","mat":"Al 6063 압출"},{"mod":"M1","name":"다이 키트 트레이","kind":"box","geo":[915,60,197,90,70,6],"color":"white","mat":"SPCC 분체도장"},{"mod":"M1","name":"툴 랙 (노즐·가압툴)","kind":"box","geo":[470,150,300,30,80,140],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"레벨링 풋","kind":"cyl","geo":[1040,-260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M2","name":"레벨링 풋","kind":"cyl","geo":[1040,260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M2","name":"레벨링 풋","kind":"cyl","geo":[1560,-260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M2","name":"레벨링 풋","kind":"cyl","geo":[1560,260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M2","name":"베이스 플레이트","kind":"box","geo":[1300,0,10,600,600,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"프레임 기둥","kind":"box","geo":[1020,-280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"프레임 기둥","kind":"box","geo":[1020,280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"프레임 기둥","kind":"box","geo":[1580,-280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"프레임 기둥","kind":"box","geo":[1580,280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"상부 빔 (X)","kind":"box","geo":[1300,-280,680,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"상부 빔 (X)","kind":"box","geo":[1300,280,680,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"상부 빔 (Y)","kind":"box","geo":[1020,0,680,40,520,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"상부 빔 (Y)","kind":"box","geo":[1580,0,680,40,520,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"상판 커버","kind":"box","geo":[1300,0,702,600,600,4],"color":"white","mat":"SPCC 분체도장"},{"mod":"M2","name":"FFU (HEPA)","kind":"box","geo":[1300,40,734,400,300,60],"color":"white","mat":"SPCC 분체도장"},{"mod":"M2","name":"후면 패널","kind":"box","geo":[1300,298,360.0,520,4,660],"color":"white","mat":"SPCC 분체도장"},{"mod":"M2","name":"측면 관찰창","kind":"box","geo":[1002,0,360.0,4,520,640],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M2","name":"측면 관찰창","kind":"box","geo":[1598,0,360.0,4,520,640],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M2","name":"전면 도어 프레임 (상)","kind":"box","geo":[1300,-302,640,520,20,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"전면 도어 프레임 (하)","kind":"box","geo":[1300,-302,80,520,20,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"전면 도어 프레임 (측)","kind":"box","geo":[1050,-302,360.0,20,20,560],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"전면 도어 프레임 (측)","kind":"box","geo":[1550,-302,360.0,20,20,560],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"전면 도어 유리","kind":"box","geo":[1300,-302,360.0,480,4,520],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M2","name":"도어 손잡이","kind":"box","geo":[1515,-318,380,14,14,160],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M2","name":"하부 베이스 커버","kind":"box","geo":[1300,-298,50,520,4,60],"color":"white","mat":"SPCC 분체도장"},{"mod":"M2","name":"비상정지 받침","kind":"box","geo":[1530,-305,580,50,6,50],"color":"yellow","mat":"수지"},{"mod":"M2","name":"비상정지 버튼","kind":"cyl","geo":[1530,-308,580,15,14,"-y"],"color":"red","mat":"수지"},{"mod":"M2","name":"모듈 명판","kind":"box","geo":[1160,-313,675,200,2,26],"color":"teal","mat":"도장"},{"mod":"M2","name":"화강암 정반","kind":"box","geo":[1300,0,50,400,300,60],"color":"granite","mat":"화강암"},{"mod":"M2","name":"시편 척 받침","kind":"box","geo":[1300,0,100,120,100,40],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"시편 척 (진공)","kind":"box","geo":[1300,0,127.5,120,100,15],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"표준 캐리어 CR-001","kind":"box","geo":[1300,0,140,120,100,10],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"기판 (모형)","kind":"box","geo":[1300,0,144.25,80,80,1.5],"color":"sub","mat":"FR-4 (모형)"},{"mod":"M2","name":"인터포저","kind":"box","geo":[1302,4,145.5,70,52,1.0],"color":"intp","mat":"Si (모형)"},{"mod":"M2","name":"ASIC","kind":"box","geo":[1320,15,147.5,22,22,3],"color":"asic","mat":"Si 모형 다이"},{"mod":"M2","name":"PIC (하부 다이)","kind":"box","geo":[1285,-10,147.5,30,15,3],"color":"pic","mat":"Si 모형 다이"},{"mod":"M2","name":"EIC (상부 다이)","kind":"box","geo":[1294,-10,150.5,14,11,3],"color":"eic","mat":"Si 모형 다이"},{"mod":"M2","name":"FAU","kind":"box","geo":[1264,-10,147.5,11,8,3],"color":"fau","mat":"유리 (FAU)"},{"mod":"M2","name":"광섬유 지지부","kind":"box","geo":[1300,77,138,80,40,6],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"광섬유 권취부","kind":"cyl","geo":[1280,77,141,12,4,"z"],"color":"fiberY","mat":"광섬유 (입력)"},{"mod":"M2","name":"입력 커넥터","kind":"box","geo":[1330,72,143.5,8,8,5],"color":"fiberY","mat":"광섬유 (입력)"},{"mod":"M2","name":"출력 커넥터","kind":"box","geo":[1342,82,143.5,8,8,5],"color":"fiberG","mat":"광섬유 (출력)"},{"mod":"M2","name":"FAU XYZ 스테이지 (X)","kind":"box","geo":[1165,0,105,110,110,50],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M2","name":"FAU XYZ 스테이지 (Y)","kind":"box","geo":[1165,0,150,90,90,40],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"FAU Z 스테이지","kind":"box","geo":[1165,0,185,70,70,30],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M2","name":"3축 고니오미터","kind":"box","geo":[1165,0,210,60,60,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"그리퍼 암 (인바)","kind":"box","geo":[1200,-10,160,60,12,12],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M2","name":"FAU 그리퍼 본체 (M2-110)","kind":"box","geo":[1248,-10,161,20,40,12],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"그리퍼 고정 조","kind":"box","geo":[1264,-15.5,151.5,6,3,8],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M2","name":"그리퍼 가동 조","kind":"box","geo":[1264,-4.5,151.5,6,3,8],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M2","name":"상부 비전 카메라","kind":"box","geo":[1300,-10,455,40,40,150],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M2","name":"상부 비전 렌즈","kind":"cyl","geo":[1300,-10,300,12,80,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M2","name":"비전 브래킷","kind":"box","geo":[1300,100,480,40,220,20],"color":"alu","mat":"Al 6063 압출"},{"mod":"M2","name":"UV 헤드 암","kind":"box","geo":[1450,-40,235,120,18,18],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"UV LED 헤드 (365 nm)","kind":"cyl","geo":[1392,-40,175,15,60,"z"],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M2","name":"차광 덮개 (상승 위치)","kind":"box","geo":[1280,-10,280,120,110,4],"color":"eic","mat":"Si 모형 다이"},{"mod":"M2","name":"디스펜서 실린지","kind":"box","geo":[1360,60,330,20,20,110],"color":"white","mat":"SPCC 분체도장"},{"mod":"M2","name":"디스펜서 니들","kind":"cyl","geo":[1360,60,240,1,35,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M2","name":"디스펜서 Z 슬라이드","kind":"box","geo":[1360,85,360,30,20,180],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M2","name":"광원 (1310/1550 nm)","kind":"box","geo":[1180,220,46,90,60,52],"color":"blue","mat":"수지"},{"mod":"M2","name":"광파워미터","kind":"box","geo":[1420,220,46,90,60,52],"color":"blue","mat":"수지"},{"mod":"M3","name":"레벨링 풋","kind":"cyl","geo":[1640,-260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M3","name":"레벨링 풋","kind":"cyl","geo":[1640,260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M3","name":"레벨링 풋","kind":"cyl","geo":[2160,-260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M3","name":"레벨링 풋","kind":"cyl","geo":[2160,260,-15,15,15,"z"],"color":"rubber","mat":"NBR 고무"},{"mod":"M3","name":"베이스 플레이트","kind":"box","geo":[1900,0,10,600,600,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"프레임 기둥","kind":"box","geo":[1620,-280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"프레임 기둥","kind":"box","geo":[1620,280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"프레임 기둥","kind":"box","geo":[2180,-280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"프레임 기둥","kind":"box","geo":[2180,280,360.0,40,40,680],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"상부 빔 (X)","kind":"box","geo":[1900,-280,680,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"상부 빔 (X)","kind":"box","geo":[1900,280,680,520,40,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"상부 빔 (Y)","kind":"box","geo":[1620,0,680,40,520,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"상부 빔 (Y)","kind":"box","geo":[2180,0,680,40,520,40],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"상판 커버","kind":"box","geo":[1900,0,702,600,600,4],"color":"white","mat":"SPCC 분체도장"},{"mod":"M3","name":"FFU (HEPA)","kind":"box","geo":[1900,40,734,400,300,60],"color":"white","mat":"SPCC 분체도장"},{"mod":"M3","name":"후면 패널","kind":"box","geo":[1900,298,360.0,520,4,660],"color":"white","mat":"SPCC 분체도장"},{"mod":"M3","name":"측면 관찰창","kind":"box","geo":[1602,0,360.0,4,520,640],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M3","name":"측면 관찰창","kind":"box","geo":[2198,0,360.0,4,520,640],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M3","name":"전면 도어 프레임 (상)","kind":"box","geo":[1900,-302,640,520,20,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"전면 도어 프레임 (하)","kind":"box","geo":[1900,-302,80,520,20,20],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"전면 도어 프레임 (측)","kind":"box","geo":[1650,-302,360.0,20,20,560],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"전면 도어 프레임 (측)","kind":"box","geo":[2150,-302,360.0,20,20,560],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"전면 도어 유리","kind":"box","geo":[1900,-302,360.0,480,4,520],"color":"glass","mat":"폴리카보네이트 4t"},{"mod":"M3","name":"도어 손잡이","kind":"box","geo":[2115,-318,380,14,14,160],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M3","name":"하부 베이스 커버","kind":"box","geo":[1900,-298,50,520,4,60],"color":"white","mat":"SPCC 분체도장"},{"mod":"M3","name":"비상정지 받침","kind":"box","geo":[2130,-305,580,50,6,50],"color":"yellow","mat":"수지"},{"mod":"M3","name":"비상정지 버튼","kind":"cyl","geo":[2130,-308,580,15,14,"-y"],"color":"red","mat":"수지"},{"mod":"M3","name":"모듈 명판","kind":"box","geo":[1760,-313,675,200,2,26],"color":"teal","mat":"도장"},{"mod":"M3","name":"온도 스테이지 베이스 (수냉)","kind":"box","geo":[1900,0,50,180,140,60],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"TEC 모듈","kind":"box","geo":[1900,0,86,140,120,12],"color":"white","mat":"SPCC 분체도장"},{"mod":"M3","name":"Cu 균열판","kind":"box","geo":[1900,0,99.5,130,110,15],"color":"cu","mat":"무산소동"},{"mod":"M3","name":"표준 캐리어 CR-001","kind":"box","geo":[1900,0,112,120,100,10],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"기판 (모형)","kind":"box","geo":[1900,0,116.25,80,80,1.5],"color":"sub","mat":"FR-4 (모형)"},{"mod":"M3","name":"인터포저","kind":"box","geo":[1902,4,117.5,70,52,1.0],"color":"intp","mat":"Si (모형)"},{"mod":"M3","name":"ASIC","kind":"box","geo":[1920,15,119.5,22,22,3],"color":"asic","mat":"Si 모형 다이"},{"mod":"M3","name":"PIC (하부 다이)","kind":"box","geo":[1885,-10,119.5,30,15,3],"color":"pic","mat":"Si 모형 다이"},{"mod":"M3","name":"EIC (상부 다이)","kind":"box","geo":[1894,-10,122.5,14,11,3],"color":"eic","mat":"Si 모형 다이"},{"mod":"M3","name":"FAU","kind":"box","geo":[1864,-10,119.5,11,8,3],"color":"fau","mat":"유리 (FAU)"},{"mod":"M3","name":"광섬유 지지부","kind":"box","geo":[1900,77,110,80,40,6],"color":"aluD","mat":"Al 6061-T6"},{"mod":"M3","name":"광섬유 권취부","kind":"cyl","geo":[1880,77,113,12,4,"z"],"color":"fiberY","mat":"광섬유 (입력)"},{"mod":"M3","name":"입력 커넥터","kind":"box","geo":[1930,72,115.5,8,8,5],"color":"fiberY","mat":"광섬유 (입력)"},{"mod":"M3","name":"출력 커넥터","kind":"box","geo":[1942,82,115.5,8,8,5],"color":"fiberG","mat":"광섬유 (출력)"},{"mod":"M3","name":"프로브 매니퓰레이터 A","kind":"box","geo":[1750,-60,90,60,60,140],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M3","name":"프로브 암 A","kind":"box","geo":[1805,-60,150,60,10,10],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M3","name":"프로브 팁 A","kind":"cyl","geo":[1836,-60,118.5,0.8,31,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M3","name":"프로브 매니퓰레이터 B","kind":"box","geo":[2050,-60,90,60,60,140],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M3","name":"프로브 암 B","kind":"box","geo":[1995,-60,150,60,10,10],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M3","name":"프로브 팁 B","kind":"cyl","geo":[1964,-60,118.5,0.8,31,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M3","name":"외관 검사 카메라","kind":"box","geo":[1900,0,455,40,40,150],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M3","name":"검사 렌즈","kind":"cyl","geo":[1900,0,300,14,80,"z"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M3","name":"카메라 브래킷","kind":"box","geo":[1900,110,480,40,220,20],"color":"alu","mat":"Al 6063 압출"},{"mod":"M3","name":"광원","kind":"box","geo":[1680,220,46,70,50,52],"color":"blue","mat":"수지"},{"mod":"M3","name":"광파워미터","kind":"box","geo":[2120,220,46,70,50,52],"color":"blue","mat":"수지"},{"mod":"M3","name":"온도 센서 암","kind":"box","geo":[1960,60,160,10,10,90],"color":"steel","mat":"베어링강 / SCM"},{"mod":"M3","name":"HMI 모니터 암","kind":"box","geo":[2230,-150,520,60,20,20],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M3","name":"HMI 모니터","kind":"box","geo":[2270,-170,520,20,360,230],"color":"black","mat":"흑색 아노다이징 / 수지"},{"mod":"M3","name":"신호탑","kind":"box","geo":[2160,260,790,30,30,120],"color":"teal","mat":"도장"},{"mod":"DOCK","name":"도킹 핀 Ø8 H7/g6","kind":"cyl","geo":[400,-180,40,4,30,"x"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"DOCK","name":"도킹 핀 Ø8 H7/g6","kind":"cyl","geo":[400,180,40,4,30,"x"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"DOCK","name":"도킹 핀 Ø8 H7/g6","kind":"cyl","geo":[1000,-180,40,4,30,"x"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"DOCK","name":"도킹 핀 Ø8 H7/g6","kind":"cyl","geo":[1000,180,40,4,30,"x"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"DOCK","name":"도킹 핀 Ø8 H7/g6","kind":"cyl","geo":[1600,-180,40,4,30,"x"],"color":"steel","mat":"베어링강 / SCM"},{"mod":"DOCK","name":"도킹 핀 Ø8 H7/g6","kind":"cyl","geo":[1600,180,40,4,30,"x"],"color":"steel","mat":"베어링강 / SCM"}];window.SIPAX_COL={"alu": [0.78, 0.8, 0.83], "aluD": [0.55, 0.58, 0.62], "white": [0.92, 0.93, 0.94], "black": [0.12, 0.13, 0.15], "glass": [0.8, 0.9, 0.95], "teal": [0.1, 0.62, 0.57], "steel": [0.7, 0.72, 0.75], "granite": [0.22, 0.24, 0.26], "red": [0.8, 0.1, 0.12], "yellow": [0.95, 0.75, 0.0], "sub": [0.3, 0.6, 0.48], "intp": [0.29, 0.33, 0.39], "asic": [0.79, 0.81, 0.84], "pic": [0.23, 0.51, 0.84], "eic": [0.55, 0.42, 0.88], "fau": [0.37, 0.85, 0.9], "inconel": [0.55, 0.52, 0.48], "aln": [0.85, 0.83, 0.75], "macor": [0.96, 0.95, 0.9], "cu": [0.8, 0.48, 0.25], "rubber": [0.08, 0.08, 0.09], "fiberY": [0.96, 0.84, 0.28], "fiberG": [0.5, 0.88, 0.54], "blue": [0.18, 0.44, 0.71], "sus": [0.82, 0.83, 0.84]};window.SIPAX_MODS={"PB": "클린 패스박스", "M1": "Module 1 · 다이 배치·TCB 접합", "M2": "Module 2 · FAU 광정렬·UV 고정", "M3": "Module 3 · 검사·열 평가", "DOCK": "도킹 인터페이스"};</script><script src="m2_model.js"></script>
 <script>(function () {
   const PARTS = window.SIPAX_PARTS, COL = window.SIPAX_COL, MODS = window.SIPAX_MODS;
   const S = 0.001;
@@ -1703,27 +2220,89 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
   floor.position.z = -0.0155; floor.receiveShadow = true; scene.add(floor);
   const grid = new THREE.GridHelper(8, 32, 0xb9c2c9, 0xd3d9de); grid.rotation.x = Math.PI / 2; grid.position.set(1.1, 0, -0.015); scene.add(grid);
 
-  // materials
+  // ---------------- 재질: 실제 표면 느낌이 나도록 절차적 텍스처 + PBR 값
+  const TX = {};
+  function canvasTex(key, w, h, draw, srgb) {
+    if (TX[key]) return TX[key];
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(cv); t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace; return (TX[key] = t);
+  }
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const brushed = () => canvasTex('brushed', 512, 512, (c, w, h) => {     // 헤어라인 가공 금속
+    c.fillStyle = '#8a8a8a'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2200; i++) { const v = Math.floor(rnd(90, 190)); c.strokeStyle = `rgba(${v},${v},${v},${rnd(0.15, 0.5)})`; c.lineWidth = rnd(0.4, 1.4);
+      const y = rnd(0, h); c.beginPath(); c.moveTo(rnd(-50, w), y); c.lineTo(rnd(0, w + 50), y + rnd(-0.6, 0.6)); c.stroke(); }
+  });
+  const grain = () => canvasTex('grain', 256, 256, (c, w, h) => {         // 분체도장·샌드블라스트 미세 요철
+    const im = c.createImageData(w, h); for (let i = 0; i < im.data.length; i += 4) { const v = 128 + rnd(-40, 40); im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+    c.putImageData(im, 0, 0);
+  });
+  const granite = () => canvasTex('granite', 512, 512, (c, w, h) => {
+    c.fillStyle = '#2f3336'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9000; i++) { const t = Math.random(); c.fillStyle = t < 0.55 ? `rgba(20,22,24,${rnd(.4, .9)})` : t < 0.9 ? `rgba(85,90,95,${rnd(.3, .8)})` : `rgba(210,210,205,${rnd(.4, .9)})`;
+      c.beginPath(); c.arc(rnd(0, w), rnd(0, h), rnd(0.5, 2.4), 0, 7); c.fill(); }
+  }, true);
+  const pcb = () => canvasTex('pcb', 512, 512, (c, w, h) => {               // FR-4 기판 + 배선
+    c.fillStyle = '#2c6e55'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(160,215,175,.55)'; c.lineWidth = 3;
+    for (let i = 0; i < 70; i++) { let x = rnd(0, w), y = rnd(0, h); c.beginPath(); c.moveTo(x, y);
+      for (let k = 0; k < 4; k++) { if (Math.random() < .5) x += rnd(-120, 120); else y += rnd(-120, 120); c.lineTo(x, y); } c.stroke();
+      c.fillStyle = '#d9b45a'; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); }
+    c.fillStyle = 'rgba(0,0,0,.12)'; for (let i = 0; i < 400; i++) c.fillRect(rnd(0, w), rnd(0, h), 2, 2);
+  }, true);
+  function dieTex(key, base, line) {                                        // 실리콘 칩 표면 패턴
+    return canvasTex(key, 256, 256, (c, w, h) => {
+      c.fillStyle = base; c.fillRect(0, 0, w, h);
+      c.strokeStyle = line; c.lineWidth = 1;
+      for (let i = 16; i < w; i += 16) { c.globalAlpha = .35; c.beginPath(); c.moveTo(i, 10); c.lineTo(i, h - 10); c.moveTo(10, i); c.lineTo(w - 10, i); c.stroke(); }
+      c.globalAlpha = 1; c.fillStyle = '#d6b86a';
+      for (let i = 14; i < w - 10; i += 12) { c.fillRect(i, 3, 6, 6); c.fillRect(i, h - 9, 6, 6); c.fillRect(3, i, 6, 6); c.fillRect(w - 9, i, 6, 6); }
+      c.globalAlpha = .25; c.fillStyle = '#fff'; c.fillRect(w * .3, h * .3, w * .4, h * .25);
+    }, true);
+  }
   const mats = {};
-  const META = { alu: [0.3, 1], aluD: [0.35, 1], steel: [0.25, 1], sus: [0.3, 1], inconel: [0.35, 1], cu: [0.3, 1], black: [0.45, 0.2], granite: [0.25, 0], white: [0.55, 0], macor: [0.6, 0], aln: [0.5, 0] };
+  const PBR = {   // [거칠기, 금속성, 표면] — 표면: b=헤어라인, g=미세요철, c=클리어코트
+    alu: [0.34, 0.95, 'b'], aluD: [0.48, 0.8, 'g'], steel: [0.24, 1, 'b'], sus: [0.3, 1, 'b'], inconel: [0.42, 0.9, 'g'], cu: [0.28, 1, ''],
+    black: [0.5, 0.35, 'g'], white: [0.62, 0, 'g'], macor: [0.85, 0, 'g'], aln: [0.6, 0, 'g'], rubber: [0.92, 0, 'g'],
+    teal: [0.32, 0.1, 'c'], yellow: [0.35, 0, 'c'], red: [0.3, 0, 'c'], blue: [0.35, 0.1, 'c'], fiberY: [0.45, 0, ''], fiberG: [0.45, 0, ''],
+  };
   function mat(c) {
     if (mats[c]) return mats[c];
     const [r, g, b] = COL[c]; const color = new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace);
-    const [ro, me] = META[c] || [0.45, 0];
-    const m = c === 'glass' ? new THREE.MeshPhysicalMaterial({ color, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false })
-      : new THREE.MeshStandardMaterial({ color, roughness: ro, metalness: me * 0.85 });
+    let m;
+    if (c === 'glass') m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, clearcoat: 1, envMapIntensity: 1.4 });
+    else if (c === 'granite') m = new THREE.MeshPhysicalMaterial({ map: granite(), roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 });
+    else if (c === 'sub') m = new THREE.MeshPhysicalMaterial({ map: pcb(), roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.25 });
+    else if (c === 'pic') m = new THREE.MeshPhysicalMaterial({ map: dieTex('dpic', '#2f5f9c', '#9cc3f0'), roughness: 0.18, metalness: 0.2, clearcoat: 1 });
+    else if (c === 'eic') m = new THREE.MeshPhysicalMaterial({ map: dieTex('deic', '#5d4a96', '#cbb8ff'), roughness: 0.18, metalness: 0.2, clearcoat: 1 });
+    else if (c === 'asic') m = new THREE.MeshPhysicalMaterial({ map: dieTex('dasic', '#9aa1a8', '#e8ecef'), roughness: 0.2, metalness: 0.4, clearcoat: 1 });
+    else if (c === 'intp') m = new THREE.MeshPhysicalMaterial({ map: dieTex('dintp', '#3a414b', '#7d8896'), roughness: 0.3, metalness: 0.3 });
+    else if (c === 'fau') m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.05, transmission: 0, transparent: true, opacity: 0.85, clearcoat: 1, envMapIntensity: 1.5 });
+    else {
+      const [ro, me, sf] = PBR[c] || [0.45, 0, ''];
+      m = new (sf === 'c' ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({ color, roughness: ro, metalness: me });
+      if (sf === 'b') { m.roughnessMap = brushed(); m.envMapIntensity = 1.15; }
+      if (sf === 'g') { m.bumpMap = grain(); m.bumpScale = 0.15; }
+      if (sf === 'c') { m.clearcoat = 0.6; m.clearcoatRoughness = 0.2; }
+    }
     return (mats[c] = m);
   }
+  // UV 차광 덮개는 실제 장비처럼 주황색 UV 차단 아크릴로
+  const uvShieldMat = new THREE.MeshPhysicalMaterial({ color: 0xff8a1e, roughness: 0.08, transparent: true, opacity: 0.42, depthWrite: false, clearcoat: 1 });
+  const SHARP = new Set(['pic', 'eic', 'asic', 'fau', 'sub', 'intp', 'glass']);
   const DIRS = { z: [0, 0, 1], '-z': [0, 0, -1], x: [1, 0, 0], '-x': [-1, 0, 0], y: [0, 1, 0], '-y': [0, -1, 0] };
   const groups = {}; Object.keys(MODS).forEach(k => { groups[k] = new THREE.Group(); scene.add(groups[k]); });
   const pickables = [];
   function addBox(g, cx, cy, cz, sx, sy, sz, m, p) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(Math.max(sx, 0.2) * S, Math.max(sy, 0.2) * S, Math.max(sz, 0.2) * S), m);
+    const a = Math.max(sx, 0.2) * S, b2 = Math.max(sy, 0.2) * S, c2 = Math.max(sz, 0.2) * S, mn = Math.min(sx, sy, sz);
+    const rr = SHARP.has(p.color) || mn < 2 ? 0 : Math.min(mn * 0.12, 3.5) * S;
+    const mesh = new THREE.Mesh(rr > 0 ? new THREEX.RoundedBoxGeometry(a, b2, c2, 2, rr) : new THREE.BoxGeometry(a, b2, c2), m);
     mesh.position.set(cx * S, cy * S, cz * S); mesh.castShadow = m.transparent ? false : true; mesh.receiveShadow = true;
     mesh.userData.part = p; g.add(mesh); pickables.push(mesh); return mesh;
   }
   PARTS.forEach(p => {
-    const g = groups[p.mod], m = mat(p.color);
+    const g = groups[p.mod], m = p.name.startsWith('차광 덮개') ? uvShieldMat : mat(p.color);
     if (p.kind === 'box') {
       const [cx, cy, cz, sx, sy, sz] = p.geo;
       if (p.name === '패스박스 하우징') { // hollow shell: floor, roof, back, two sides
@@ -1939,6 +2518,164 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
   }
 
 
+
+  // ================================================================ 고급 시각 효과 (FX)
+  const FX = { on: true, cine: true, cineUser: false, dof: 0, uv: 0 };
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  // ---- 스튜디오 배경 (화면 공간 그라디언트)
+  scene.background = canvasTex('bg', 16, 512, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h);
+    if (isDark) { g.addColorStop(0, '#2a333a'); g.addColorStop(1, '#13181c'); } else { g.addColorStop(0, '#f3f5f6'); g.addColorStop(0.65, '#dde3e7'); g.addColorStop(1, '#c9d1d6'); }
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+  }, true);
+  grid.material.transparent = true; grid.material.opacity = 0.35;
+  key.shadow.radius = 4; key.shadow.mapSize.set(4096, 4096);
+  const rim = new THREE.DirectionalLight(0xdfe9ff, 0.55); rim.position.set(3, 2.5, 2); scene.add(rim);
+
+  // ---- 볼트 (육각 렌치 볼트 머리)
+  const boltM = new THREE.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.35, metalness: 0.9 });
+  const holeM = new THREE.MeshBasicMaterial({ color: 0x050505 });
+  const boltG = new THREE.CylinderGeometry(1, 1, 1, 24), holeG = new THREE.CylinderGeometry(1, 1, 1, 6);
+  function bolt(g, x, y, z, r) {
+    const b = new THREE.Mesh(boltG, boltM); b.scale.set(r * S, r * 1.1 * S, r * S); b.rotation.x = Math.PI / 2; b.position.set(x * S, y * S, (z + r * 0.55) * S); b.castShadow = true; g.add(b);
+    const h = new THREE.Mesh(holeG, holeM); h.scale.set(r * 0.45 * S, 0.2 * S, r * 0.45 * S); h.rotation.x = Math.PI / 2; h.position.set(x * S, y * S, (z + r * 1.12) * S); g.add(h);
+  }
+  PARTS.forEach(p => {
+    if (p.kind !== 'box') return; const [cx, cy, cz, sx, sy, sz] = p.geo, top = cz + sz / 2;
+    const corners = (ix, iy, r) => [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => bolt(groups[p.mod], cx + a * (sx / 2 - ix), cy + b * (sy / 2 - iy), top, r));
+    if (p.name === '베이스 플레이트') corners(45, 45, 4.2);
+    else if (p.name === '화강암 정반') corners(18, 18, 3.4);
+    else if (p.name.startsWith('표준 캐리어')) corners(6, 6, 1.4);
+    else if (p.name.startsWith('FAU XYZ 스테이지 (X)')) corners(8, 8, 2);
+  });
+
+  // ---- 광섬유 케이블 (입력 노랑, 출력 초록) + FAU 피그테일
+  const P2 = n => { const p = PARTS.find(q => q.mod === 'M2' && q.name === n); return p ? p.geo : null; };
+  const fibM = { y: new THREE.MeshPhysicalMaterial({ color: 0xf2c94c, roughness: 0.4, clearcoat: 0.6 }), g: new THREE.MeshPhysicalMaterial({ color: 0x7fd88a, roughness: 0.4, clearcoat: 0.6 }) };
+  function cable(pts, m, r, g) {
+    const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0] * S, p[1] * S, p[2] * S)));
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, r * S, 10, false), m); mesh.castShadow = true; (g || groups.M2).add(mesh); return mesh;
+  }
+  const cin = P2('입력 커넥터'), cout = P2('출력 커넥터'), src = P2('광원 (1310/1550 nm)'), pwm = P2('광파워미터');
+  if (cin && src) cable([[cin[0], cin[1] + 4, cin[2]], [cin[0] - 5, cin[1] + 35, cin[2] + 25], [src[0] + 25, src[1] - 60, src[2] + 70], [src[0] + 25, src[1] - 31, src[2] + 12]], fibM.y, 1.1);
+  if (cout && pwm) cable([[cout[0], cout[1] + 4, cout[2]], [cout[0] + 10, cout[1] + 40, cout[2] + 30], [pwm[0] - 20, pwm[1] - 60, pwm[2] + 70], [pwm[0] - 20, pwm[1] - 31, pwm[2] + 12]], fibM.g, 1.1);
+  // FAU 뒤쪽에서 권취부로 가는 피그테일: FAU가 움직이면 다시 만든다
+  const fau = P2('FAU'), reel = P2('광섬유 권취부');
+  let pig = null, pigKey = '';
+  function updatePigtail(dy, dz) {
+    if (!fau || !reel) return; const k = dy.toFixed(2) + ',' + dz.toFixed(2); if (k === pigKey) return; pigKey = k;
+    if (pig) { groups.M2.remove(pig); pig.geometry.dispose(); }
+    pig = cable([[fau[0] - fau[3] / 2, fau[1] + dy, fau[2] + dz], [fau[0] - 14, fau[1] + dy, fau[2] + 9 + dz], [fau[0] - 22, fau[1] + 30, fau[2] + 16], [reel[0] - 8, reel[1] - 10, reel[2] + 6], [reel[0], reel[1], reel[2] + 2]], fibM.y, 0.55);
+  }
+  updatePigtail(0, 0);
+
+  // ---- 경광등 (M2 상부): 대기=초록, 공정 중=주황, 이상=빨강
+  const tower = { segs: [] };
+  (function () {
+    const g = groups.M2, x = 1565, y = -265, z0 = 700;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(4 * S, 4 * S, 30 * S, 16), mat('black')); pole.rotation.x = Math.PI / 2; pole.position.set(x * S, y * S, (z0 + 15) * S); g.add(pole);
+    [[0x2bd46a, 30], [0xffb020, 52], [0xff3b30, 74]].forEach(([c, dz]) => {
+      const m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.15, transparent: true, opacity: 0.75, emissive: c, emissiveIntensity: 0.05, clearcoat: 1 });
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(11 * S, 11 * S, 20 * S, 32), m); s.rotation.x = Math.PI / 2; s.position.set(x * S, y * S, (z0 + dz + 10) * S); g.add(s); tower.segs.push(m);
+    });
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(11 * S, 11 * S, 4 * S, 32), mat('black')); cap.rotation.x = Math.PI / 2; cap.position.set(x * S, y * S, (z0 + 96) * S); g.add(cap);
+  })();
+  function setTower(state, t) {   // 0 대기, 1 동작, 2 이상
+    tower.segs.forEach((m, i) => { m.emissiveIntensity = (i === state) ? (state === 2 ? (Math.sin(t * 8) > 0 ? 3 : 0.2) : 2.2) : 0.05; });
+  }
+  setTower(0, 0);
+
+  // ---- UV 조사 효과: 덮개 안쪽 보라색 광원 + 빛 원뿔
+  const uvLight = new THREE.PointLight(0x8a5cff, 0, 0.25, 2); if (fau) uvLight.position.set((fau[0] + 6) * S, fau[1] * S, (fau[2] + 18) * S); groups.M2.add(uvLight);
+  const uvCone = new THREE.Mesh(new THREE.CylinderGeometry(2 * S, 16 * S, 30 * S, 32, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x9b6bff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  if (fau) { uvCone.rotation.x = Math.PI / 2; uvCone.position.set((fau[0] + 4) * S, fau[1] * S, (fau[2] + 15) * S); } groups.M2.add(uvCone);
+
+  // ---- 후처리: 빛 번짐(bloom) + 초점 흐림(DOF)
+  const X3 = window.THREEX;
+  const composer = new X3.EffectComposer(renderer);
+  composer.addPass(new X3.RenderPass(scene, camera));
+  const bloom = new X3.UnrealBloomPass(new THREE.Vector2(512, 512), 0.45, 0.4, 1.45); composer.addPass(bloom);
+  const bokeh = new X3.BokehPass(scene, camera, { focus: 0.3, aperture: 0.0, maxblur: 0.008 }); bokeh.enabled = false; composer.addPass(bokeh);
+  composer.addPass(new X3.OutputPass());
+  function fxResize(w, h) { composer.setSize(w, h); composer.setPixelRatio(renderer.getPixelRatio()); bloom.setSize(w / 2, h / 2); }
+
+  // ---- 상부 비전 카메라 (화면 왼쪽 위 작은 창)
+  const visCam = new THREE.PerspectiveCamera(13, 1.5, 0.005, 2); visCam.up.set(-1, 0, 0);
+  const visTarget = fau ? new THREE.Vector3((fau[0] + fau[3] / 2 + 1) * S, fau[1] * S, (fau[2] + fau[5] / 2) * S) : new THREE.Vector3();
+  visCam.position.copy(visTarget).add(new THREE.Vector3(0, 0, 0.11)); visCam.lookAt(visTarget);
+  const visBox = document.getElementById('fx-vis');
+
+  // ---- 시네마 카메라: 공정 단계마다 시점을 바꾸고 부드럽게 따라간다
+  controls.addEventListener('start', () => { FX.cineUser = true; });
+  const SHOT = {
+    vision: { off: [0.008, 0, 0], yaw: -2.25, pitch: 0.5, d: 0.26 },
+    align: { off: [0.007, 0, 0.001], yaw: -1.1, pitch: 0.42, d: 0.115 },
+    aligned: { off: [0.007, 0, 0.001], yaw: -1.35, pitch: 0.45, d: 0.13 },
+    dispense: { off: [0.004, 0, 0.003], yaw: -0.95, pitch: 0.62, d: 0.15 },
+    cured: { off: [0.006, 0, 0.004], yaw: -1.2, pitch: 0.2, d: 0.16 },
+    released: { off: [0.0, 0, 0.006], yaw: -1.3, pitch: 0.5, d: 0.2 },
+  };
+  const shotOf = ph => ({ spiral: 'align', wide: 'align', fine: 'align', hill: 'align', fail: 'vision' })[ph] || ph;
+  const _t = new THREE.Vector3(), _p = new THREE.Vector3();
+  function cineUpdate(ph, dt, now) {
+    if (!FX.cine || FX.cineUser || !fau) return false;
+    const s = SHOT[shotOf(ph)] || SHOT.vision;
+    const base = R.m2Fau[0] ? R.m2Fau[0].position : visTarget;
+    _t.set(base.x + s.off[0], base.y + s.off[1], base.z + s.off[2]);
+    const yaw = s.yaw + 0.06 * Math.sin(now * 0.00035);
+    _p.copy(_t).add(new THREE.Vector3(Math.cos(s.pitch) * Math.cos(yaw), Math.cos(s.pitch) * Math.sin(yaw), Math.sin(s.pitch)).multiplyScalar(s.d));
+    const k = 1 - Math.exp(-dt * 2.2);
+    controls.target.lerp(_t, k); camera.position.lerp(_p, k);
+    FX.dof += ((s.d < 0.2 ? 1 : 0.35) - FX.dof) * k;
+    return true;
+  }
+
+  // ---- 자막 (공정 설명)
+  const CAP = {
+    vision: '비전 카메라가 FAU를 PIC 단면 가까이 데려옵니다.',
+    spiral: '신호가 잡힐 때까지 나선을 그리며 빛을 찾습니다.',
+    wide: '넓게 훑어 광파워가 가장 센 줄을 찾습니다.',
+    fine: '범위와 간격을 줄여 최대점 근처를 다시 훑습니다.',
+    hill: '조금씩 더 밝은 쪽으로 옮기며 꼭대기에 멈춥니다.',
+    aligned: '정렬 완료. 이제 이 위치를 그대로 고정해야 합니다.',
+    dispense: '광학 단면을 피해 지지부에만 접착제를 올립니다.',
+    cured: '차광 덮개 아래에서 UV로 굳히면, 수축이 FAU를 살짝 당깁니다.',
+    released: '그리퍼를 놓으면 탄성 복원으로 한 번 더 밀립니다.',
+    fail: '탐색 범위 안에서 신호를 찾지 못했습니다.',
+  };
+  const capEl = document.getElementById('fx-cap');
+  function caption(ph) { const t = CAP[ph] || ''; if (capEl.textContent !== t) { capEl.textContent = t; capEl.classList.remove('show'); void capEl.offsetWidth; capEl.classList.add('show'); } }
+
+  // ---- 렌더
+  const _v = new THREE.Vector3();
+  function fxRender() {
+    const twinOn = typeof twin !== 'undefined' && twin.open;
+    if (FX.on) {
+      const close = twinOn && FX.cine && !FX.cineUser;
+      bokeh.enabled = close && FX.dof > 0.05;
+      if (bokeh.enabled) {
+        const fp = R.m2Fau[0] ? R.m2Fau[0].getWorldPosition(_v) : visTarget;
+        bokeh.uniforms.focus.value = camera.position.distanceTo(fp);
+        bokeh.uniforms.aperture.value = 0.018 * FX.dof; bokeh.uniforms.maxblur.value = 0.009 * FX.dof;
+      }
+      composer.render();
+    } else renderer.render(scene, camera);
+    // 비전 카메라 창
+    if (twinOn && visBox && !visBox.hidden) {
+      const r = visBox.getBoundingClientRect(), H = renderer.domElement.clientHeight;
+      const bodyR = visBox.querySelector('.fx-vis-img').getBoundingClientRect();
+      renderer.setScissorTest(true);
+      renderer.setScissor(bodyR.left, H - bodyR.bottom, bodyR.width, bodyR.height);
+      renderer.setViewport(bodyR.left, H - bodyR.bottom, bodyR.width, bodyR.height);
+      visCam.aspect = bodyR.width / bodyR.height; visCam.updateProjectionMatrix();
+      const tm = renderer.toneMapping; renderer.render(scene, visCam); renderer.toneMapping = tm;
+      renderer.setScissorTest(false); renderer.setViewport(0, 0, renderer.domElement.clientWidth, H);
+    }
+  }
+  document.getElementById('fx-hq').addEventListener('change', e => { FX.on = e.target.checked; });
+
   // ================================================================ M2 디지털 트윈
   // 계산은 m2_model.js(SiPAX_M2)가 하고, 여기서는 그 결과를 3D 장면·그래프·표로 보여준다.
   const M2 = window.SiPAX_M2;
@@ -1968,17 +2705,20 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
     inp.addEventListener('input', () => { twP[k] = +inp.value; show(); });
     show(); div.append(sp, out, inp);
   });
+  tw('tw-cine').addEventListener('change', e => { FX.cine = e.target.checked; FX.cineUser = false; });
   tw('tw-precomp').addEventListener('change', e => { twP.precomp = e.target.checked; });
   tw('tw-speed').addEventListener('input', e => { tw('tw-speed-v').textContent = e.target.value + ' 측정/s'; });
 
   function twinOpen() {
     run = null; reset(); document.querySelectorAll('[data-run]').forEach(b => b.setAttribute('aria-pressed', false));
     twin.open = true; document.body.classList.add('twin-on'); tw('twin').hidden = false; select(null);
+    visBox.hidden = false; FX.cineUser = false; controls.minDistance = 0.04;
     go('M2T'); drawAll();
   }
   function twinClose() {
     twin.open = false; twin.playing = false; document.body.classList.remove('twin-on'); tw('twin').hidden = true;
     wgMat.opacity = 0; reset(); restoreGlue();
+    visBox.hidden = true; capEl.textContent = ''; controls.minDistance = 0.12; setTower(0, 0); uvLight.intensity = 0; uvCone.material.opacity = 0; updatePigtail(0, 0); FX.dof = 0;
   }
   function restoreGlue() { glue.forEach((g, i) => { g.position.set(fau0[0] * S, (fau0[1] + (i ? 5.5 : -5.5)) * S, (fau0[2] - 1) * S); g.visible = false; }); }
   document.querySelector('[data-twin]').addEventListener('click', twinOpen);
@@ -1988,7 +2728,7 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
     reset(); tw('tw-rep').hidden = true;
     twin.res = M2.runM2Process(twP); twin.i = 0; twin.acc = 0; twin.playing = true;
     twin.mapR = Math.min(70, Math.max(8, ...twin.res.log.map(e => Math.max(Math.abs(e.ty), Math.abs(e.tz)))) + 3);
-    twin.mapCache = null; tw('tw-res').innerHTML = '';
+    twin.mapCache = null; tw('tw-res').innerHTML = ''; FX.cineUser = false;
     if (!state.xray) { state.xray = true; $('#xray').checked = true; apply(); }
   }
   tw('tw-run').addEventListener('click', twinRun);
@@ -2013,7 +2753,10 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
       if (twin.i >= log.length) { twin.i = log.length - 1; twin.acc = itemDur(log[twin.i]); twin.playing = false; showResult(); }
       drawAll();
     }
-    renderTwin3D(log[twin.i], Math.min(1, twin.acc / itemDur(log[twin.i])));
+    const cur = log[twin.i];
+    renderTwin3D(cur, Math.min(1, twin.acc / itemDur(cur)));
+    cineUpdate(cur.phase, dt, now);
+    setTower(twin.playing ? 1 : (twin.res.pass ? 0 : 2), now / 1000);
   }
 
   function renderTwin3D(e, u) {
@@ -2028,13 +2771,22 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
     off(R.m2Fau, 0, y, z);
     // 접착제 도포 → UV 경화
     off(R.m2Disp, 0, 0, ph === 'dispense' ? -75 * sm(seg(u, 0, 0.35)) * (1 - sm(seg(u, 0.65, 1))) : 0);
-    glue.forEach((g, i) => { g.visible = post && !(ph === 'dispense' && u < 0.4); g.position.set(fau0[0] * S, (fau0[1] + (i ? 5.5 : -5.5) + y) * S, (fau0[2] - 1 + z) * S); });
+    glue.forEach((g, i) => { g.visible = post && !(ph === 'dispense' && u < 0.4); g.position.set((fau0[0] - 2) * S, (fau0[1] + (i ? 5.2 : -5.2) + y) * S, (fau0[2] + 0.8 + z) * S); });
     const cov = ph === 'cured' ? sm(seg(u, 0, 0.2)) * (1 - sm(seg(u, 0.85, 1))) : 0;
     off(R.m2Cover, 0, 0, -110 * cov); glow(R.m2Uv, 0x8c5cff, ph === 'cured' && u > 0.2 && u < 0.85 ? 1.6 : 0);
     // 광 결합 표시
     const eta2 = Math.pow(M2.facetEta(e.ty, e.tz, twP), 2);
     wgMat.opacity = 0.1 + 0.9 * eta2;
     glow(R.m2Fau, 0xff4040, 1.2 * eta2);
+    wgMat.color.setRGB(1 + 7 * eta2, 0.22 + 0.3 * eta2, 0.18);
+    updatePigtail(y, z);
+    // 접착제: 도포 때 부풀어 오르고, 경화되면 투명한 색으로 바뀐다
+    const gs = ph === 'dispense' ? sm(seg(u, 0.35, 0.75)) : post ? 1 : 0;
+    const cured = ph === 'released' ? 1 : ph === 'cured' ? sm(seg(u, 0.3, 0.8)) : 0;
+    glue.forEach(g => { g.scale.set(Math.max(gs, 0.001) * 1.3, Math.max(gs, 0.001) * 1.3, Math.max(gs, 0.001) * 0.8); g.material.color.setRGB(0.79 + 0.12 * cured, 0.71 + 0.18 * cured, 0.95 - 0.12 * cured); });
+    const uvk = ph === 'cured' ? sm(seg(u, 0.18, 0.3)) * (1 - sm(seg(u, 0.78, 0.86))) : 0;
+    uvLight.intensity = 0.003 * uvk; uvCone.material.opacity = 0.32 * uvk; uvCone.material.color.setRGB(0.9, 0.45, 2.0);
+    caption(ph);
     const P = e.P !== undefined ? e.P : M2.loopbackDbm(e.ty, e.tz, twP);
     say(M2.PHASE_NAMES[ph] + (post || ph === 'aligned' ? '' : ' · 측정 ' + twinMeasCount()),
       `광파워 ${P.toFixed(2)} dBm · 위치 오차 ${Math.hypot(e.ty, e.tz).toFixed(2)} µm · 계산값`);
@@ -2139,7 +2891,7 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
   }
   window.addEventListener('resize', () => { if (twin.open) { twin.mapCache = null; drawAll(); } });
 
-  function resize() { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  function resize() { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); fxResize(w, h); }
   window.addEventListener('resize', resize); resize();
   (function initView() { const p = PRE.all; const t = new THREE.Vector3(...p.t); controls.target.copy(t);
     camera.position.copy(t.clone().add(new THREE.Vector3(Math.cos(p.pitch) * Math.cos(p.yaw), Math.cos(p.pitch) * Math.sin(p.yaw), Math.sin(p.pitch)).multiplyScalar(p.d))); })();
@@ -2151,7 +2903,7 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
       controls.target.lerpVectors(tween.fromT, tween.toT, e); camera.position.lerpVectors(tween.fromP, tween.toP, e);
       if (k >= 1) tween = null;
     }
-    tickDemo(); tickTwin(); controls.update(); renderer.render(scene, camera); placeTags();
+    tickDemo(); tickTwin(); controls.update(); fxRender(); placeTags();
   });
 })();
 </script></body></html>
