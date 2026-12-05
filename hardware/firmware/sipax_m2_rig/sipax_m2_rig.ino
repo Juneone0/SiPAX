@@ -64,19 +64,41 @@ void setup() {
   pinMode(X_LIM, INPUT_PULLUP); pinMode(Y_LIM, INPUT_PULLUP);
   driversOff();
   Serial.begin(115200);
+  Serial.println("# SiPAX M2 rig ready. Commands: S | H | M x y | P n | X");
 }
 
+// ---- 시리얼 줄 입력 ----------------------------------------------------
+// 글자가 한 글자씩 늦게 들어와도(터미널식 시리얼 모니터) 줄 끝(\n 또는 \r)이
+// 올 때까지 모았다가 처리한다. 빈 줄은 무시, 소문자도 허용.
+char buf[40];
+byte blen = 0;
+
+void handle(char* line);
+
 void loop() {
-  if (!Serial.available()) return;
-  String line = Serial.readStringUntil('\n'); line.trim();
-  char c = line.length() ? line.charAt(0) : ' ';
+  while (Serial.available()) {
+    char ch = Serial.read();
+    if (ch == '\n' || ch == '\r') {
+      buf[blen] = '\0';
+      if (blen > 0) handle(buf);
+      blen = 0;
+    } else if (blen < sizeof(buf) - 1) {
+      buf[blen++] = toupper(ch);
+    }
+  }
+}
+
+void handle(char* line) {
+  while (*line == ' ') line++;              // 앞 공백 제거
+  char c = line[0];
+  if (c == '\0') return;
 
   if (c == 'S') {
     Serial.print("S "); Serial.print(doorClosed() ? 1 : 0); Serial.print(' ');
     Serial.print(estopOn() ? 1 : 0); Serial.print(' ');
     Serial.print(xs); Serial.print(' '); Serial.println(ys);
   } else if (c == 'P') {
-    int n = max(1, (int)line.substring(2).toInt());
+    int n = 1; sscanf(line + 1, "%d", &n); n = constrain(n, 1, 128);
     long sum = 0; for (int i = 0; i < n; i++) sum += analogRead(PD);
     Serial.print("P "); Serial.println((float)sum / n, 2);
   } else if (c == 'X') {
@@ -88,15 +110,16 @@ void loop() {
     if (e) { Serial.println(errName(e)); return; }
     xs = ys = 0; homed = true; Serial.println("OK H");
   } else if (c == 'M') {
+    long tx, ty;
+    if (sscanf(line + 1, "%ld %ld", &tx, &ty) != 2) { Serial.println("ERR CMD M x y"); return; }
     if (!homed) { Serial.println("ERR NOTHOMED"); return; }
-    int sp = line.indexOf(' ', 2);
-    long tx = line.substring(2, sp).toInt(), ty = line.substring(sp + 1).toInt();
     if (tx < 0 || ty < 0 || tx > MAX_STEPS || ty > MAX_STEPS) { Serial.println("ERR LIMIT"); return; }
     driversOn();
     int e = moveTo(tx, ty);
     if (e) { homed = false; Serial.println(errName(e)); return; }
     Serial.print("OK M "); Serial.print(xs); Serial.print(' '); Serial.println(ys);
   } else {
-    Serial.println("ERR CMD");
+    // 받은 내용을 그대로 보여 줘서 원인을 알 수 있게 (한글 입력 상태 등)
+    Serial.print("ERR CMD '"); Serial.print(line); Serial.println("' (S/H/M/P/X)");
   }
 }

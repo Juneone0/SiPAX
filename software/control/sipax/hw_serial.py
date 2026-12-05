@@ -47,6 +47,8 @@ class SerialStage(Stage):
         for attempt in range(self.retries + 1):
             self.ser.write((line + "\n").encode())
             resp = self.ser.readline().decode(errors="ignore").strip()
+            while resp.startswith("#"):  # 펌웨어 안내 메시지는 건너뜀
+                resp = self.ser.readline().decode(errors="ignore").strip()
             if not resp:
                 last = CommTimeoutError(f"'{line}' 응답 없음 (시도 {attempt + 1})")
                 continue
