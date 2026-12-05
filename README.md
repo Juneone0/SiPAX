@@ -61,7 +61,8 @@
 | 폴더 | 들어갈 것 |
 |---|---|
 | `hardware/cad` | 3D 모델, 기구 도면 (STEP, SLDPRT, PDF 등) |
-| `hardware/wiring` | 배선도, 회로도 |
+| `hardware/wiring` | 배선도, 회로도, 미니 광정렬 리그 부품표 |
+| `hardware/firmware` | 미니 광정렬 리그 Arduino 펌웨어 |
 | `software/gui` | 교육생용 화면 코드 |
 | `software/control` | 모터·정렬·공정 제어 코드 |
 | `simulation` | 공정 시뮬레이션(디지털 트윈) 코드와 결과 |
@@ -72,11 +73,16 @@
 
 ## 5. 실행 방법
 
-```bash
-# (GUI 코드가 생기면 작성)
-pip install -r requirements.txt
-python software/gui/main.py
-```
+- **브라우저 디지털 트윈**: `simulation/SiPAX_DigitalTwin.html`을 크롬으로 열기 ([설명](docs/M2_digital_twin.md))
+- **제어 소프트웨어 (시뮬 / 미니 리그 실물)**:
+  ```bash
+  cd software/control
+  pip install -r requirements.txt
+  python run_demo.py            # 시뮬레이션으로 M2 전체 공정
+  python run_demo.py --faults   # 에러 처리 시나리오
+  python run_demo.py --port COM5  # 미니 리그 실물 구동
+  ```
+  자세한 내용은 [`software/control/README.md`](software/control/README.md)
 
 ---
 
