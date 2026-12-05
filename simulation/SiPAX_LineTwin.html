@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiPAX 통합 공정 디지털 트윈 · M1 → M2 → M3</title>
+<style>
+:root{--bg:#E6EAED;--panel:#F7F9FA;--ink:#1E2A33;--muted:#5E6B75;--line:#CDD4D9;--teal:#169E91;--amber:#D9953F;--red:#E0524A;
+  --m1:#169E91;--m2:#3B82D6;--m3:#8C6AE0;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1B2228;--panel:#232C33;--ink:#E6ECEF;--muted:#9AA7B0;--line:#36424B;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:16px 24px;flex-wrap:wrap}
+header h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}header h1 span{color:var(--teal)}
+header p{margin:0;color:var(--muted)}
+.badge{font-size:11px;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--teal) 18%,transparent);color:var(--teal);font-weight:700}
+header a{margin-left:auto;color:var(--teal);font-weight:700;text-decoration:none}
+main{display:grid;grid-template-columns:320px 1fr;gap:16px;padding:0 24px 24px}
+@media (max-width:1000px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.ctl{display:grid;gap:12px;align-content:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.ctl h2,.card h2{margin:0;font-size:13px;color:var(--muted);font-weight:700}
+.ctl select,.ctl button{font:inherit}
+select{width:100%;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.run{width:100%;padding:11px;border-radius:8px;border:0;background:var(--ink);color:var(--panel);font-weight:700;cursor:pointer}
+fieldset{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:8px 12px 10px;margin:0}
+legend{font-weight:700;padding:0 6px;color:var(--c)}
+.sl{display:grid;grid-template-columns:1fr auto;margin-top:6px}.sl input{grid-column:1/-1;width:100%;accent-color:var(--c)}
+.sl output{font-weight:700;font-variant-numeric:tabular-nums;color:var(--c)}
+.chk{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px}
+.note{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.out{display:grid;gap:16px;align-content:start}
+#verdict{display:flex;align-items:center;gap:16px;border-left:6px solid var(--teal)}
+#verdict.ng{border-left-color:var(--red)}
+#v-big{font-size:28px;font-weight:800}#verdict.ng #v-big{color:var(--red)}#verdict:not(.ng) #v-big{color:var(--teal)}
+#v-sub{color:var(--muted)}
+.flow{display:grid;grid-template-columns:1fr 110px 1fr 110px 1fr;align-items:stretch;gap:0}
+@media (max-width:1300px){.flow{grid-template-columns:1fr;gap:6px}.arrow{transform:none!important}}
+.mod{border:2px solid var(--c);border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--c) 6%,var(--panel))}
+.mod.ng{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--panel))}
+.mod h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;color:var(--c)}
+.mod .st{font-size:12px;padding:1px 8px;border-radius:6px;color:#fff;background:var(--teal)}.mod.ng .st{background:var(--red)}.mod.warn .st{background:var(--amber)}
+.mod dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0;font-variant-numeric:tabular-nums;font-size:13px}
+.mod dt{color:var(--muted)}.mod dd{margin:0;text-align:right;font-weight:600}
+.mod dd.ng{color:var(--red)}.mod dd.warn{color:var(--amber)}
+.arrow{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:11px;color:var(--muted);padding:0 6px}
+.arrow b{font-size:26px;color:var(--muted);line-height:1}
+.arrow span.hot{color:var(--red);font-weight:700}
+#findings{display:grid;gap:8px}
+.f{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:8px 12px}
+.f.warn{border-left-color:var(--amber)}
+.f .t{font-weight:700}.f .t i{font-style:normal;font-size:11px;padding:1px 6px;border-radius:5px;color:#fff;margin-right:6px}
+.f .w{margin-top:2px}.f .x{color:var(--muted);font-size:12px;margin-top:2px}
+.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:1300px){.charts{grid-template-columns:1fr}}
+canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-top:6px}
+.leg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11px;color:var(--muted);margin-top:4px}.leg i{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:middle}
+.sw-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.sw-row button{padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Si<span>PAX</span> 통합 공정 트윈</h1>
+  <p>M1 TCB 접합 → M2 FAU 광정렬·UV 고정 → M3 검사·열 평가</p>
+  <span class="badge">모든 수치는 시뮬레이션 계산값</span>
+  <a href="SiPAX_DigitalTwin.html">← 3D 장비 뷰어 · M2 정렬 상세</a>
+</header>
+
+<main>
+<aside class="card ctl" aria-label="공정 변수">
+  <div><h2>시나리오</h2><select id="preset" aria-label="시나리오 선택"></select></div>
+  <button class="run" id="run">공정 실행 (시편 1개)</button>
+  <div id="vars"></div>
+  <label class="chk"><input id="precomp" type="checkbox">M2 경화 수축 선보정</label>
+  <div class="sl" style="--c:var(--muted)"><span>시편 번호 (난수 seed)</span><output id="seed-v">7</output>
+    <input id="seed" type="range" min="1" max="50" step="1" value="7" aria-label="시편 번호"></div>
+  <p class="note">슬라이더를 움직이면 바로 다시 계산합니다. 시편 번호를 바꾸면 같은 레시피에서도 비전 초기 오차·잡음이 달라집니다 (실제 공정의 산포).</p>
+</aside>
+
+<section class="out">
+  <div class="card" id="verdict"><div id="v-big">-</div><div id="v-sub"></div></div>
+
+  <div class="card"><h2>공정 흐름과 모듈 간 영향</h2>
+    <div class="flow" style="margin-top:10px">
+      <div class="mod" id="mod-M1" style="--c:var(--m1)"></div>
+      <div class="arrow" id="ar-12"></div>
+      <div class="mod" id="mod-M2" style="--c:var(--m2)"></div>
+      <div class="arrow" id="ar-23"></div>
+      <div class="mod" id="mod-M3" style="--c:var(--m3)"></div>
+    </div>
+    <p class="note" style="margin-top:8px" id="ar-13"></p>
+  </div>
+
+  <div class="card"><h2>불량 판정과 이유</h2><div id="findings" style="margin-top:8px"></div></div>
+
+  <div class="charts">
+    <div class="card"><h2>M1 접합 프로파일</h2><canvas id="c1" width="420" height="220"></canvas>
+      <div class="leg"><span><i style="background:#E0524A"></i>툴 온도 (℃)</span><span><i style="background:#169E91"></i>하중 (N)</span><span><i style="background:#D9953F"></i>솔더 융점</span></div></div>
+    <div class="card"><h2>M2 정렬 중 광파워 (dBm)</h2><canvas id="c2" width="420" height="220"></canvas>
+      <div class="leg"><span><i style="background:#D9953F"></i>스파이럴</span><span><i style="background:#3B82D6"></i>넓은 탐색</span><span><i style="background:#8C6AE0"></i>미세 탐색</span><span><i style="background:#169E91"></i>힐클라이밍</span><span><i style="background:#E0524A"></i>경화·해제</span></div></div>
+    <div class="card"><h2>M3 온도별 광파워 (dBm)</h2><canvas id="c3" width="420" height="220"></canvas>
+      <div class="leg"><span><i style="background:#8C6AE0"></i>1회차 승온</span><span><i style="background:#E0524A"></i>마지막 회차 승온</span><span><i style="background:#169E91"></i>사이클별 25 ℃ 회복값</span></div></div>
+  </div>
+
+  <div class="card"><h2>변수 민감도 · 한 변수를 바꿔 가며 시편 6개씩</h2>
+    <div class="sw-row"><select id="sw-key" aria-label="바꿔 볼 변수"></select><button id="sw-run">민감도 분석</button></div>
+    <canvas id="c4" width="1000" height="260"></canvas>
+    <div class="leg"><span><i style="background:#169E91;height:10px"></i>합격률 (왼쪽 축)</span><span><i style="background:#3B82D6"></i>M2 광 손실 dB</span><span><i style="background:#E0524A"></i>M3 회복 안 되는 손실 dB</span><span><i style="background:#D9953F"></i>현재 값</span></div>
+    <p class="note">합격률은 같은 레시피에서 시편 6개를 돌린 결과입니다. 나머지 변수는 왼쪽 패널의 현재 값으로 고정됩니다.</p>
+  </div>
+</section>
+</main>
+
+<script src="m2_model.js"></script>
+<script src="line_model.js"></script>
+<script>
+(function () {
+  'use strict';
+  const L = window.SiPAX_LINE, $ = id => document.getElementById(id);
+  const MODS = { M1: 'M1 · TCB 접합', M2: 'M2 · 광정렬·UV 고정', M3: 'M3 · 검사·열 평가' };
+  const MCOL = { M1: 'var(--m1)', M2: 'var(--m2)', M3: 'var(--m3)' };
+  const state = Object.assign({}, L.DEFAULTS);
+  const fmt = (v, d = 2) => Number.isFinite(v) ? v.toFixed(d) : '∞';
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+  // ---------- 컨트롤 생성
+  const varsBox = $('vars');
+  for (const [mod, list] of Object.entries(L.VARS)) {
+    const fs = document.createElement('fieldset'); fs.style.setProperty('--c', MCOL[mod]);
+    fs.innerHTML = `<legend>${MODS[mod]}</legend>`;
+    for (const v of list) {
+      const d = document.createElement('div'); d.className = 'sl';
+      d.innerHTML = `<span>${v.label}</span><output>${v.def} ${v.u}</output>
+        <input type="range" min="${v.min}" max="${v.max}" step="${v.step}" value="${v.def}" data-k="${v.k}" aria-label="${v.label}">`;
+      fs.appendChild(d);
+    }
+    if (mod === 'M1') fs.insertAdjacentHTML('beforeend', `<p class="note">솔더: Sn58Bi (융점 ${L.SOLDER_TM} ℃). 실습 장비는 교육 모드로 제한하지만 트윈에서는 하드웨어 사양 범위까지 실험할 수 있습니다.</p>`);
+    varsBox.appendChild(fs);
+  }
+  const allVars = Object.values(L.VARS).flat();
+  const unit = k => (allVars.find(v => v.k === k) || {}).u || '';
+  function syncInputs() {
+    varsBox.querySelectorAll('input[data-k]').forEach(i => {
+      i.value = state[i.dataset.k]; i.previousElementSibling.textContent = `${state[i.dataset.k]} ${unit(i.dataset.k)}`;
+    });
+    $('precomp').checked = !!state.precomp; $('seed').value = state.seed; $('seed-v').textContent = state.seed;
+  }
+  varsBox.addEventListener('input', e => {
+    const k = e.target.dataset.k; if (!k) return;
+    state[k] = +e.target.value; e.target.previousElementSibling.textContent = `${state[k]} ${unit(k)}`;
+    $('preset').value = ''; schedule();
+  });
+  $('precomp').addEventListener('change', e => { state.precomp = e.target.checked; schedule(); });
+  $('seed').addEventListener('input', e => { state.seed = +e.target.value; $('seed-v').textContent = state.seed; schedule(); });
+
+  const ps = $('preset');
+  ps.innerHTML = '<option value="">(직접 조정)</option>' + Object.keys(L.PRESETS).map(n => `<option>${n}</option>`).join('');
+  ps.addEventListener('change', () => {
+    if (!ps.value) return;
+    Object.assign(state, L.DEFAULTS, L.PRESETS[ps.value], { seed: state.seed });
+    syncInputs(); run(); runSweep();
+  });
+  ps.value = Object.keys(L.PRESETS)[0];
+  $('run').addEventListener('click', run);
+
+  const sk = $('sw-key');
+  sk.innerHTML = allVars.map(v => `<option value="${v.k}">${MODS[Object.keys(L.VARS).find(m => L.VARS[m].includes(v))].slice(0, 2)} · ${v.label}</option>`).join('');
+  $('sw-run').addEventListener('click', runSweep);
+
+  let timer = null;
+  function schedule() { clearTimeout(timer); timer = setTimeout(run, 120); }
+
+  // ---------- 결과 표시
+  function row(label, val, level) { return `<dt>${label}</dt><dd class="${level || ''}">${val}</dd>`; }
+  function lvl(bad, warn) { return bad ? 'ng' : (warn ? 'warn' : ''); }
+  function modStatus(r, mod) {
+    const fs = r.verdict.findings.filter(f => f.mod === mod);
+    if (fs.some(f => f.level === 'ng')) return 'ng';
+    return fs.length ? 'warn' : 'ok';
+  }
+  function renderMods(r) {
+    const { m1, m2, m3 } = r, S = L.SPEC;
+    const head = (mod) => {
+      const st = modStatus(r, mod);
+      const el = $('mod-' + mod); el.className = 'mod ' + (st === 'ok' ? '' : st);
+      return `<h3>${MODS[mod]}<span class="st">${st === 'ng' ? '불량' : st === 'warn' ? '주의' : '양호'}</span></h3>`;
+    };
+    $('mod-M1').innerHTML = head('M1') + '<dl>' +
+      row('접합률', fmt(m1.bondDeg * 100, 0) + ' %', lvl(m1.bondDeg < S.bondDegMin)) +
+      row('보이드', fmt(m1.voidPct, 1) + ' %', lvl(m1.voidPct > S.voidMax)) +
+      row('접합 중 밀림', fmt(m1.slip) + ' µm', lvl(m1.slip > S.slipMax)) +
+      row('솔더 브리지 지수', fmt(m1.bridge), lvl(m1.short)) +
+      row('휨', fmt(m1.warp, 1) + ' µm', lvl(m1.warp > S.warpMax, m1.warp > S.warpWarn)) +
+      row('접촉 저항', m1.open ? '개방' : fmt(m1.rContact, 0) + ' mΩ', lvl(m1.open || m1.rContact > S.rMax)) + '</dl>';
+    $('mod-M2').innerHTML = head('M2') + '<dl>' + (m2.failed ? row('정렬', '신호 못 찾음', 'ng') :
+      row('정렬 직후 오차', fmt(m2.alignedErr) + ' µm') +
+      row('경화 수축 이동', fmt(Math.hypot(m2.cureDy, m2.cureDz)) + ' µm') +
+      row('최종 위치 오차', fmt(m2.finalErr) + ' µm', lvl(m2.finalErr > S.kpi)) +
+      row('광 결합 손실', fmt(m2.il) + ' dB', lvl(m2.il > S.ilMax)) +
+      row('UV 경화도', fmt(m2.cureDeg * 100, 0) + ' %', lvl(false, m2.cureDeg < S.cureMin)) +
+      row('측정 횟수 · 시간', `${m2.nMeas}회 · ${fmt(m2.timeSec, 1)} s`)) + '</dl>';
+    $('mod-M3').innerHTML = head('M3') + '<dl>' +
+      row('도통 (A–B)', m3.open ? '개방' : '정상', lvl(m3.open)) +
+      row('단락 (A–C)', m3.short ? '단락' : '없음', lvl(m3.short)) +
+      (m3.skipped ? row('열 평가', '생략 (M2 실패)', 'ng') :
+        row('PIC 온도 상승', fmt(m3.dT, 1) + ' K') +
+        row('승온 중 최대 감소', fmt(m3.maxDrop) + ' dB', lvl(m3.maxDrop > S.driftMax)) +
+        row('냉각 후 회복 손실', fmt(m3.recovLoss) + ' dB', lvl(m3.recovLoss > S.recovMax)) +
+        row('누적 크리프', fmt(m3.creepTotal) + ' µm')) + '</dl>';
+
+    const hot = (txt, on) => `<span class="${on ? 'hot' : ''}">${txt}</span>`;
+    $('ar-12').innerHTML = `<b>→</b>` +
+      hot(`휨 ${fmt(m1.warp, 1)} µm → 초기 오차 ±${fmt(m2.m2p.visionErr, 0)} µm`, m1.warp > S.warpWarn) + '<br>' +
+      hot(`단면 기울기 ${fmt(m1.tiltDeg, 2)}° → 보정 불가 손실 ${fmt(2 * m2.tiltLoss)} dB`, 2 * m2.tiltLoss > 0.5);
+    $('ar-23').innerHTML = `<b>→</b>` +
+      hot(`경화도 ${fmt(m2.cureDeg * 100, 0)} % → 크리프 ${m3.skipped ? '-' : fmt(m3.creepPerCycle, 3)} µm/회`, m2.cureDeg < S.cureMin) + '<br>' +
+      hot(`접착제 ${r.params.glueNl} nL · 비대칭 ${r.params.asymPct} % → 열팽창 이동`, r.params.glueNl > 3 || r.params.asymPct > 30);
+    $('ar-13').innerHTML = `M1 → M3 직접 영향: 보이드 ${fmt(m1.voidPct, 1)} % → 열저항 ×${fmt(m1.thermalFactor)} (PIC가 더 뜨거워짐) · ` +
+      `휨 잔류응력 ×${fmt(m1.stress)} → 열 사이클 크리프 증가 · 접합 상태 → 도통·단락 검사 결과`;
+  }
+  function renderVerdict(r) {
+    const v = r.verdict, el = $('verdict');
+    el.classList.toggle('ng', !v.pass);
+    $('v-big').textContent = v.pass ? '양품' : '불량';
+    const ng = v.findings.filter(f => f.level === 'ng');
+    $('v-sub').innerHTML = v.pass
+      ? `모든 판정 기준 통과${v.findings.length ? ` · 주의 ${v.findings.length}건` : ''}. 최종 광 결합 손실 ${fmt(r.m2.il)} dB, 최종 위치 오차 ${fmt(r.m2.finalErr)} µm`
+      : `불량 ${ng.length}건 · <b>근본 원인 공정: ${MODS[v.rootCause]}</b><br>${ng.map(f => f.title).join(' · ')}`;
+  }
+  function renderFindings(r) {
+    const F = r.verdict.findings;
+    $('findings').innerHTML = F.length ? F.map(f => `<div class="f ${f.level}">
+      <div class="t"><i style="background:${MCOL[f.mod]}">${f.mod}</i>${f.level === 'ng' ? '불량' : '주의'} · ${f.title}${f.from !== f.mod ? ` <small style="color:var(--red)">(원인 공정: ${f.from})</small>` : ''}</div>
+      <div class="w">${f.why}</div><div class="x">개선: ${f.fix}</div></div>`).join('')
+      : '<p class="note">판정 기준을 벗어난 항목이 없습니다.</p>';
+  }
+
+  // ---------- 그래프 공통
+  function axes(ctx, W, H, pad, x0, x1, y0, y1, xl, yl) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = css('--line'); ctx.fillStyle = css('--muted'); ctx.font = '11px sans-serif'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + (H - pad.t - pad.b) * i / 4, v = y1 - (y1 - y0) * i / 4;
+      ctx.fillText(Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(1), 2, y + 4);
+    }
+    ctx.fillText(xl, W - pad.r - ctx.measureText(xl).width, H - 4);
+    if (yl) ctx.fillText(yl, pad.l + 4, pad.t - 4);
+    const X = v => pad.l + (W - pad.l - pad.r) * (v - x0) / ((x1 - x0) || 1);
+    const Y = v => pad.t + (H - pad.t - pad.b) * (1 - (v - y0) / ((y1 - y0) || 1));
+    return { X, Y };
+  }
+  function line(ctx, pts, col, w = 2) {
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+    pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+  }
+
+  function drawM1(r) {
+    const c = $('c1'), ctx = c.getContext('2d'), p = r.params;
+    const tRamp = 3 + (p.bondTemp - 25) / 60, tEnd = tRamp + p.holdSec + 6;
+    const temp = t => t < tRamp ? 25 + (p.bondTemp - 25) * (t / tRamp) + (t > tRamp * 0.8 ? (p.bondTemp - 25) * 0.04 * Math.sin((t / tRamp - 0.8) * 5 * Math.PI) : 0)
+      : t < tRamp + p.holdSec ? p.bondTemp : 25 + (p.bondTemp - 25) * Math.exp(-(t - tRamp - p.holdSec) / 1.8);
+    const force = t => t < 1 ? 0 : t < 2 ? p.bondForce * (t - 1) : t < tRamp + p.holdSec ? p.bondForce : Math.max(0, p.bondForce * (1 - (t - tRamp - p.holdSec) / 0.5));
+    const pad = { l: 34, r: 34, t: 16, b: 22 };
+    const { X, Y } = axes(ctx, c.width, c.height, pad, 0, tEnd, 0, 320, '시간 (s)', '℃');
+    ctx.setLineDash([4, 4]); line(ctx, [[X(0), Y(L.SOLDER_TM)], [X(tEnd), Y(L.SOLDER_TM)]], '#D9953F', 1); ctx.setLineDash([]);
+    const pts = [], fpts = [];
+    for (let i = 0; i <= 200; i++) { const t = tEnd * i / 200; pts.push([X(t), Y(temp(t))]); fpts.push([X(t), Y(force(t) * 6.4)]); }
+    line(ctx, pts, '#E0524A'); line(ctx, fpts, '#169E91');
+    ctx.fillStyle = '#169E91'; for (let i = 0; i <= 4; i++) ctx.fillText((50 - 12.5 * i).toFixed(0), c.width - pad.r + 4, pad.t + (c.height - pad.t - pad.b) * i / 4 + 4);
+    ctx.fillText('N', c.width - pad.r + 4, pad.t - 4);
+  }
+
+  const PHC = { spiral: '#D9953F', wide: '#3B82D6', fine: '#8C6AE0', hill: '#169E91', dispense: '#E0524A', cured: '#E0524A', released: '#E0524A' };
+  function drawM2(r) {
+    const c = $('c2'), ctx = c.getContext('2d');
+    const pts = r.m2.log.filter(e => e.P !== undefined);
+    const pad = { l: 34, r: 10, t: 16, b: 22 };
+    const { X, Y } = axes(ctx, c.width, c.height, pad, 0, Math.max(pts.length - 1, 1), -60, 0, '측정 순서', 'dBm');
+    pts.forEach((e, i) => { ctx.fillStyle = PHC[e.phase] || css('--muted'); ctx.fillRect(X(i) - 1.5, Y(Math.max(e.P, -60)) - 1.5, 3, 3); });
+    if (!r.m2.failed) {
+      const lv = r.m2.P_released;
+      ctx.fillStyle = css('--ink'); ctx.fillText(`해제 후 ${lv.toFixed(2)} dBm`, pad.l + 8, Y(-52));
+    } else { ctx.fillStyle = '#E0524A'; ctx.fillText('신호를 찾지 못함 (스파이럴 범위 초과)', X(pts.length * 0.1), Y(-30)); }
+  }
+  function drawM3(r) {
+    const c = $('c3'), ctx = c.getContext('2d'), m3 = r.m3;
+    const pad = { l: 40, r: 10, t: 16, b: 22 };
+    if (m3.skipped) { axes(ctx, c.width, c.height, pad, 25, 85, -10, 0, '온도 (℃)', 'dBm'); return; }
+    const allP = m3.steps.map(s => s.P).concat(m3.cycles.map(s => s.P25));
+    let y1 = Math.max(...allP) + 0.1, y0 = Math.min(...allP) - 0.1; if (y1 - y0 < 0.6) y0 = y1 - 0.6;
+    const { X, Y } = axes(ctx, c.width, c.height, pad, 25, r.params.tMax, y0, y1, '온도 (℃) · 초록: 사이클 번호', 'dBm');
+    const first = m3.steps.filter(s => s.cycle === 1), last = m3.steps.filter(s => s.cycle === r.params.cycles);
+    line(ctx, first.map(s => [X(s.T), Y(s.P)]), '#8C6AE0');
+    if (r.params.cycles > 1) line(ctx, last.map(s => [X(s.T), Y(s.P)]), '#E0524A');
+    const n = m3.cycles.length;
+    m3.cycles.forEach((cy, i) => {
+      const x = X(25 + (r.params.tMax - 25) * (n > 1 ? i / (n - 1) : 0));
+      ctx.fillStyle = '#169E91'; ctx.beginPath(); ctx.arc(x, Y(cy.P25), 3, 0, 7); ctx.fill();
+    });
+  }
+
+  // ---------- 민감도
+  function runSweep() {
+    const k = sk.value, v = allVars.find(x => x.k === k);
+    const N = 9, vals = [];
+    for (let i = 0; i < N; i++) vals.push(+(v.min + (v.max - v.min) * i / (N - 1)).toFixed(3));
+    $('sw-run').textContent = '계산 중…';
+    setTimeout(() => {
+      const res = L.sweep(state, k, vals, 6);
+      drawSweep(res, v);
+      $('sw-run').textContent = '민감도 분석';
+    }, 20);
+  }
+  function drawSweep(res, v) {
+    const c = $('c4'), ctx = c.getContext('2d');
+    const pad = { l: 40, r: 50, t: 18, b: 24 };
+    const { X, Y } = axes(ctx, c.width, c.height, pad, v.min, v.max, 0, 100, `${v.label} (${v.u})`, '합격률 %');
+    const bw = (c.width - pad.l - pad.r) / res.length * 0.5;
+    res.forEach(r => { ctx.fillStyle = 'rgba(22,158,145,.35)'; ctx.fillRect(X(r.v) - bw / 2, Y(r.passRate * 100), bw, Y(0) - Y(r.passRate * 100)); });
+    const yMax = Math.max(1, ...res.map(r => Math.min(r.il, 10)), ...res.map(r => Math.min(r.recov, 10)));
+    const Y2 = d => Y(100 * Math.min(d, 10) / yMax);
+    line(ctx, res.map(r => [X(r.v), Y2(r.il)]), '#3B82D6');
+    line(ctx, res.map(r => [X(r.v), Y2(r.recov)]), '#E0524A');
+    ctx.fillStyle = css('--muted');
+    for (let i = 0; i <= 4; i++) ctx.fillText((yMax * (1 - i / 4)).toFixed(1), c.width - pad.r + 6, pad.t + (c.height - pad.t - pad.b) * i / 4 + 4);
+    ctx.fillText('dB', c.width - pad.r + 6, pad.t - 6);
+    res.forEach(r => ctx.fillText(String(r.v), X(r.v) - 8, c.height - pad.b + 14));
+    ctx.setLineDash([4, 4]); line(ctx, [[X(state[v.k]), Y(0)], [X(state[v.k]), Y(100)]], '#D9953F', 1.5); ctx.setLineDash([]);
+  }
+
+  // ---------- 실행
+  function run() {
+    const r = L.runLine(state);
+    window.lastRun = r;
+    renderVerdict(r); renderMods(r); renderFindings(r);
+    drawM1(r); drawM2(r); drawM3(r);
+  }
+  // 주소 끝에 #p=번호 를 붙이면 해당 시나리오로 시작 (발표·영상 녹화용)
+  const m = location.hash.match(/p=(\d+)/);
+  if (m && Object.keys(L.PRESETS)[+m[1]]) { ps.value = Object.keys(L.PRESETS)[+m[1]]; Object.assign(state, L.DEFAULTS, L.PRESETS[ps.value]); }
+  syncInputs(); run(); runSweep();
+})();
+</script>
+</body>
+</html>
