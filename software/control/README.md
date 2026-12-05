@@ -17,6 +17,8 @@ recipe.validate ──▶ M2Machine (상태머신 + 인터록 + 에러 처리) �
 ```
 
 ## 실행
+하드웨어 없이 미리 해 보는 방법(브라우저 트윈, Python 시뮬, Wokwi 펌웨어 시뮬)은 [`docs/review_guide.md`](../../docs/review_guide.md)를 보세요.
+
 ```bash
 cd software/control
 pip install -r requirements.txt
