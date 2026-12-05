@@ -58,6 +58,29 @@ canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-
 .sw-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
 .sw-row button{padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.tabs{display:flex;gap:6px;padding:0 24px 12px}
+.tabs button{font:inherit;font-weight:700;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+[hidden]{display:none!important}
+#game-cv{width:100%;height:auto;aspect-ratio:1200/640;border-radius:12px;border:1px solid var(--line);margin:0;background:var(--bg)}
+.gbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.gbar button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.gbar button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.hud{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.hud div{font-variant-numeric:tabular-nums}.hud b{font-size:20px}
+#mission{border-left:6px solid var(--amber)}
+#mission h2{color:var(--amber)}
+#glog{display:grid;gap:4px;max-height:180px;overflow:auto;font-size:13px;margin-top:6px}
+#glog div{padding:3px 8px;border-radius:6px;background:color-mix(in srgb,var(--muted) 8%,transparent)}
+#glog .ng{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);font-weight:600}
+#glog .warn{background:color-mix(in srgb,var(--amber) 16%,transparent)}
+#handle{border-left:6px solid var(--red)}#handle.ok{border-left-color:var(--teal)}
+#handle .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#handle .opts button{font:inherit;font-weight:700;padding:10px 16px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+#handle .opts button.big{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.gl{display:grid;grid-template-columns:1fr 300px;gap:16px}
+@media (max-width:1300px){.gl{grid-template-columns:1fr}}
+.ctl.locked fieldset{opacity:.55;pointer-events:none}
 </style>
 </head>
 <body>
@@ -68,10 +91,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <a href="SiPAX_DigitalTwin.html">← 3D 장비 뷰어 · M2 정렬 상세</a>
 </header>
 
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="game">공정 시뮬레이션 (게임)</button>
+  <button role="tab" aria-selected="false" data-tab="ana">분석 화면 (표·그래프·민감도)</button>
+</nav>
 <main>
-<aside class="card ctl" aria-label="공정 변수">
-  <div><h2>시나리오</h2><select id="preset" aria-label="시나리오 선택"></select></div>
-  <button class="run" id="run">공정 실행 (시편 1개)</button>
+<aside class="card ctl" aria-label="공정 레시피 설정">
+  <div><h2>레시피 불러오기</h2><select id="preset" aria-label="레시피 선택"></select></div>
+  <button class="run" id="run">▶ 공정 시작</button>
   <div id="vars"></div>
   <label class="chk"><input id="precomp" type="checkbox">M2 경화 수축 선보정</label>
   <div class="sl" style="--c:var(--muted)"><span>시편 번호 (난수 seed)</span><output id="seed-v">7</output>
@@ -79,7 +106,24 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <p class="note">슬라이더를 움직이면 바로 다시 계산합니다. 시편 번호를 바꾸면 같은 레시피에서도 비전 초기 오차·잡음이 달라집니다 (실제 공정의 산포).</p>
 </aside>
 
-<section class="out">
+<section class="out" id="tab-game">
+  <div class="card" id="mission"><h2 id="m-title">미션</h2><div id="m-text"></div>
+    <div class="gbar"><select id="stage" aria-label="미션 선택" style="width:auto"></select>
+      <div class="hud" style="margin-left:auto"><div>점수 <b id="h-score">0</b></div><div>양품 <b id="h-good">0</b> / 목표 <b id="h-goal">3</b></div><div>불량 <b id="h-bad">0</b></div></div></div></div>
+  <div class="card" style="padding:10px">
+    <canvas id="game-cv" aria-label="공정 시뮬레이션 화면"></canvas>
+    <div class="gbar"><span style="color:var(--muted)">재생 속도</span>
+      <button data-sp="0.5">0.5×</button><button data-sp="1" aria-pressed="true">1×</button><button data-sp="2">2×</button><button data-sp="4">4×</button>
+      <button id="g-skip">결과로 건너뛰기</button>
+      <span style="margin-left:auto;color:var(--muted);font-size:12px">왼쪽에서 레시피를 정하고 ▶ 공정 시작. 공정 중에는 레시피가 잠깁니다.</span></div>
+  </div>
+  <div class="gl">
+    <div class="card" id="handle" hidden></div>
+    <div class="card"><h2>공정 로그</h2><div id="glog"><div>대기 중</div></div></div>
+  </div>
+</section>
+
+<section class="out" id="tab-ana" hidden>
   <div class="card" id="verdict"><div id="v-big">-</div><div id="v-sub"></div></div>
 
   <div class="card"><h2>공정 흐름과 모듈 간 영향</h2>
@@ -115,6 +159,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 <script src="m2_model.js"></script>
 <script src="line_model.js"></script>
+<script src="line_game.js"></script>
 <script>
 (function () {
   'use strict';
@@ -163,7 +208,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     syncInputs(); run(); runSweep();
   });
   ps.value = Object.keys(L.PRESETS)[0];
-  $('run').addEventListener('click', run);
 
   const sk = $('sw-key');
   sk.innerHTML = allVars.map(v => `<option value="${v.k}">${MODS[Object.keys(L.VARS).find(m => L.VARS[m].includes(v))].slice(0, 2)} · ${v.label}</option>`).join('');
@@ -342,6 +386,107 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   const m = location.hash.match(/p=(\d+)/);
   if (m && Object.keys(L.PRESETS)[+m[1]]) { ps.value = Object.keys(L.PRESETS)[+m[1]]; Object.assign(state, L.DEFAULTS, L.PRESETS[ps.value]); }
   syncInputs(); run(); runSweep();
+
+  // =================================================================== 게임 모드
+  const G = window.SiPAX_GAME;
+  const game = new G.Game({ canvas: $('game-cv'), onEvent: gEvent, onFinish: gFinish, onPhase: gPhase });
+  const score = { pts: 0, good: 0, bad: 0, goal: 3 };
+  const STAGES = [
+    { name: '자유 생산', text: '레시피를 직접 정해서 양품 3개를 만들어 보세요. 시편마다 비전 오차·잡음이 달라 같은 레시피도 결과가 조금씩 다릅니다.', preset: null },
+    { name: '미션 1 · 고객 클레임: 전기가 안 통해요', text: '이 레시피로 만든 시편이 도통 검사에서 계속 떨어집니다. 공정을 돌려 보고 원인을 찾아 레시피를 고치세요.', preset: 'M1 저온 → 미접합·개방' },
+    { name: '미션 2 · 단락 불량이 터졌다', text: '생산성을 높이려고 하중과 온도를 올렸더니 단락이 납니다. 적정 공정 창을 찾으세요.', preset: 'M1 과하중·고온 → 브리지·밀림' },
+    { name: '미션 3 · 광 손실이 너무 커요', text: '정렬은 잘 되는데 광 손실이 기준을 넘습니다. 앞 공정에서 무슨 일이 있었는지 찾아보세요.', preset: 'M1 고온 장시간 → 휨 → M2 손실' },
+    { name: '미션 4 · 정렬했는데 위치가 틀어져요', text: '정렬 직후엔 좋은데 최종 검사에서 위치가 벗어납니다.', preset: 'M2 접착제 과다·비대칭 → 위치 KPI 초과' },
+    { name: '미션 5 · 열 시험 후 회복이 안 돼요', text: 'M3 열 사이클 뒤 광파워가 돌아오지 않습니다. 진짜 원인은 M3가 아닐 수도 있어요.', preset: 'M2 UV 부족 → M3 비가역 손실' },
+    { name: '미션 6 · 열 평가에서 드리프트', text: '고온에서 광파워가 크게 떨어집니다. 원인을 찾아 고치세요.', preset: 'M1 저하중·단시간 → 보이드 → M3 드리프트' },
+  ];
+  let stage = 0, solved = false;
+  const stSel = $('stage');
+  stSel.innerHTML = STAGES.map((s, i) => `<option value="${i}">${s.name}</option>`).join('');
+  stSel.addEventListener('change', () => setStage(+stSel.value));
+  function setStage(i) {
+    stage = i; solved = false;
+    const s = STAGES[i];
+    $('m-title').textContent = s.name; $('m-text').textContent = s.text;
+    if (s.preset) { Object.assign(state, L.DEFAULTS, L.PRESETS[s.preset]); ps.value = s.preset; syncInputs(); run(); }
+    score.goal = s.preset ? 1 : 3; hud();
+    $('handle').hidden = true;
+  }
+  function hud() { $('h-score').textContent = score.pts; $('h-good').textContent = score.good; $('h-bad').textContent = score.bad; $('h-goal').textContent = score.goal; }
+
+  document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-sp]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    game.speed = +b.dataset.sp;
+  }));
+  $('g-skip').addEventListener('click', () => game.skip());
+
+  const logEl = $('glog');
+  const t2s = t => t.toFixed(1).padStart(4, ' ') + 's';
+  function log(html, cls) { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; }
+  function gPhase(seg, t) { log(`${t2s(t)} · ${seg.label}`); }
+  function gEvent(e, t) { log(`${t2s(t)} · ⚠ <b>${e.mod} ${e.level === 'ng' ? '불량' : '주의'}: ${e.title}</b> — ${e.short}`, e.level); }
+
+  function startGame() {
+    if (game.playing) return;
+    switchTab('game');
+    logEl.innerHTML = ''; $('handle').hidden = true;
+    state.seed = 1 + Math.floor(Math.random() * 50); syncInputs();
+    const r = L.runLine(state);
+    window.lastRun = r; run();
+    document.querySelector('.ctl').classList.add('locked'); $('run').disabled = true; $('run').textContent = '공정 진행 중…';
+    log(`레시피: M1 ${state.bondTemp} ℃ · ${state.bondForce} N · ${state.holdSec} s / M2 접착제 ${state.glueNl} nL · UV ${state.uvIntensity}×${state.cureSec} / M3 ${state.tMax} ℃ × ${state.cycles}회 (시편 #${state.seed})`);
+    game.start(r);
+  }
+  $('run').addEventListener('click', startGame);
+
+  function unlock() { document.querySelector('.ctl').classList.remove('locked'); $('run').disabled = false; $('run').textContent = '▶ 공정 시작'; }
+  function gFinish(r) {
+    unlock();
+    const h = $('handle'); h.hidden = false;
+    if (r.verdict.pass) {
+      score.good++; score.pts += 100; h.className = 'card ok';
+      let extra = '';
+      if (STAGES[stage].preset && !solved) { solved = true; score.pts += 200; extra = '<p><b>미션 성공! +200</b> 원인을 찾아 레시피를 고쳤어요.</p>'; }
+      h.innerHTML = `<h2>판정: 양품 · 출하 (+100)</h2>${extra}<p>광 손실 ${r.m2.il.toFixed(2)} dB · 최종 위치 오차 ${r.m2.finalErr.toFixed(2)} µm · 회복 손실 ${r.m3.skipped ? '-' : r.m3.recovLoss.toFixed(2)} dB</p>
+        ${score.good >= score.goal ? '<p><b>생산 목표 달성!</b> 다른 미션에 도전해 보세요.</p>' : ''}
+        <div class="opts"><button class="big" id="h-next">다음 시편 투입</button></div>`;
+      $('h-next').onclick = startGame; hud(); return;
+    }
+    score.bad++; score.pts -= 30; hud(); h.className = 'card';
+    const ng = r.verdict.findings.filter(f => f.level === 'ng');
+    h.innerHTML = `<h2>판정: 불량 (−30) · 불량 처리</h2>
+      <p>검출된 불량: <b>${ng.map(f => `${f.mod} ${f.title}`).join(', ')}</b></p>
+      <p><b>1단계.</b> 이 불량의 <b>근본 원인 공정</b>은 어디일까요? (맞히면 +50)</p>
+      <div class="opts">${['M1', 'M2', 'M3'].map(m => `<button data-ans="${m}">${MODS[m]}</button>`).join('')}</div><div id="h-step2"></div>`;
+    h.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => answer(b.dataset.ans, r));
+  }
+  function answer(a, r) {
+    const ok = a === r.verdict.rootCause;
+    score.pts += ok ? 50 : -10; hud();
+    $('handle').querySelectorAll('[data-ans]').forEach(b => { b.disabled = true; if (b.dataset.ans === r.verdict.rootCause) b.style.borderColor = 'var(--teal)'; if (b.dataset.ans === a && !ok) b.style.borderColor = 'var(--red)'; });
+    const ng = r.verdict.findings.filter(f => f.level === 'ng');
+    $('h-step2').innerHTML = `<p style="margin-top:10px">${ok ? '<b style="color:var(--teal)">정답! +50</b>' : `<b style="color:var(--red)">아쉬워요 (−10)</b> 근본 원인은 <b>${MODS[r.verdict.rootCause]}</b>입니다.`}</p>
+      ${ng.map(f => `<div class="f"><div class="t"><i style="background:${MCOL[f.mod]}">${f.mod}</i>${f.title}${f.from !== f.mod ? ` <small style="color:var(--red)">(원인: ${f.from})</small>` : ''}</div><div class="w">${f.why}</div><div class="x">개선: ${f.fix}</div></div>`).join('')}
+      <p><b>2단계.</b> 불량 시편 처리</p>
+      <div class="opts"><button class="big" id="h-fix">레시피 고치러 가기</button><button id="h-again">같은 레시피로 한 번 더</button><button id="h-ana">분석 화면에서 원인 보기</button></div>`;
+    $('h-fix').onclick = () => { const el = document.querySelector(`fieldset legend`); document.querySelector('.ctl').scrollIntoView({ behavior: 'smooth' }); flash(r.verdict.rootCause); };
+    $('h-again').onclick = startGame;
+    $('h-ana').onclick = () => switchTab('ana');
+  }
+  function flash(mod) {
+    const fs = [...document.querySelectorAll('.ctl fieldset')][['M1', 'M2', 'M3'].indexOf(mod)];
+    if (!fs) return; fs.animate([{ boxShadow: '0 0 0 0 rgba(224,82,74,.0)' }, { boxShadow: '0 0 0 6px rgba(224,82,74,.6)' }, { boxShadow: '0 0 0 0 rgba(224,82,74,0)' }], { duration: 900, iterations: 3 });
+  }
+
+  function switchTab(k) {
+    document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === k));
+    $('tab-game').hidden = k !== 'game'; $('tab-ana').hidden = k !== 'ana';
+    if (k === 'ana') { run(); runSweep(); }
+  }
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  setStage(0);
+  if (m) switchTab('ana');
+  if (/auto/.test(location.hash)) { game.speed = 4; startGame(); }
 })();
 </script>
 </body>
