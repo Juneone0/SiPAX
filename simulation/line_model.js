@@ -29,6 +29,7 @@
       { k: 'bondForce', label: '본딩 하중',     u: 'N',  min: 1,   max: 50,  step: 1,   def: 10 },
       { k: 'holdSec',   label: '유지 시간',     u: 's',  min: 1,   max: 30,  step: 1,   def: 10 },
       { k: 'planarity', label: '툴 평행도 오차', u: 'µm', min: 0,   max: 8,   step: 0.5, def: 1 },
+      { k: 'subCte',    label: '인터포저 열팽창계수', u: 'ppm/K', min: 2.6, max: 17, step: 0.1, def: 3.46 },
     ],
     M2: [
       { k: 'visionErr',  label: '비전 초기 오차', u: '±µm', min: 1,  max: 30,  step: 1,    def: 5 },
@@ -40,12 +41,44 @@
     ],
     M3: [
       { k: 'tMax',   label: '최고 온도',   u: '℃', min: 30, max: 85, step: 5, def: 40 },
-      { k: 'cycles', label: '열 사이클 수', u: '회', min: 1,  max: 20, step: 1, def: 1 },
+      { k: 'tMin',   label: '최저 온도',   u: '℃', min: -40, max: 25, step: 5, def: 25 },
+      { k: 'cycles', label: '열 사이클 수', u: '회', min: 1,  max: 500, step: 1, def: 1 },
     ],
   };
   const DEFAULTS = {};
   Object.values(VARS).flat().forEach(v => { DEFAULTS[v.k] = v.def; });
-  Object.assign(DEFAULTS, { precomp: false, seed: 7 });
+  Object.assign(DEFAULTS, { precomp: false, seed: 7, procNoise: false });
+
+  // ---------------------------------------------------------------- 재료·형상 (휨 모델 입력) · 보정 계수
+  // 다이: 실리콘 PIC (E 130 GPa, CTE 2.6 ppm/K, 두께 0.3 mm, 길이 10 mm = 본딩 툴 팁 10×10)
+  // 기판: 유리 인터포저 기본 (E 73 GPa, 두께 0.5 mm, CTE는 변수 subCte)
+  const MAT = { dieE: 130, dieCte: 2.6, dieT: 0.3, subE: 73, subT: 0.5, L: 10 };
+  // 실측 데이터로 맞추는 보정 계수 (06 검증 탭에서 피팅 후 적용). 1 = 이론값 그대로
+  const CAL = { warpScale: 1, w0: 5.2 };
+  /** Timoshenko(1925) 2층 바이메탈 곡률 [1/mm] per K. a: CTE[ppm/K], E: GPa, t: mm */
+  function bimetalCurvPerK(a1, a2, E1, E2, t1, t2) {
+    const m = t1 / t2, n = E1 / E2, h = t1 + t2;
+    return 6 * (a2 - a1) * 1e-6 * (1 + m) * (1 + m) / (h * (3 * (1 + m) * (1 + m) + (1 + m * n) * (m * m + 1 / (m * n))));
+  }
+  /** 길이 L 다이의 중앙 처짐(휨) [µm] per K: δ = κL²/8 */
+  function warpPerK(subCte) {
+    const k = bimetalCurvPerK(MAT.dieCte, subCte, MAT.dieE, MAT.subE, MAT.dieT, MAT.subT);
+    return Math.abs(k) * MAT.L * MAT.L / 8 * 1000 * CAL.warpScale;
+  }
+  // 공정 산포 (1σ). procNoise가 켜지면 시편마다 실제 조건이 이만큼 흔들린다 (장비 사양·문헌 범위의 교육용 값)
+  const NOISE = { bondTemp: [2, 'abs'], bondForce: [0.03, 'rel'], holdSec: [0.2, 'abs'], planarity: [0.3, 'abs'],
+    glueNl: [0.08, 'rel'], asymPct: [4, 'abs'], uvIntensity: [0.05, 'rel'], cureSec: [0.1, 'abs'], tMax: [0.5, 'abs'] };
+  function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function perturb(p) {
+    const r = mulberry(p.seed * 7919 + 13), g = () => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
+    const q = Object.assign({}, p);
+    for (const [k, [s, kind]] of Object.entries(NOISE)) {
+      const v = varOf(k); q[k] = kind === 'rel' ? p[k] * (1 + s * g()) : p[k] + s * g();
+      if (v) q[k] = Math.max(Math.min(q[k], v.max * 1.05), Math.max(0, v.min * 0.95));
+    }
+    return q;
+  }
+  const varOf = k => Object.values(VARS).flat().find(v => v.k === k);
 
   // ---------------------------------------------------------------- 판정 기준 (보고서 KPI + 교육용 기준)
   const SPEC = {
@@ -73,7 +106,8 @@
     const voidPct = 30 * Math.exp(-p.bondForce / 8) * Math.exp(-p.holdSec / 8) + 25 * (1 - bondDeg) + 2;
     const slip = 0.25 * Math.pow(p.bondForce / 10, 0.8) * (1 + Math.max(sh, 0) / 80) * (1 + p.planarity / 3);
     const bridge = (p.bondForce / 30) * (1 + Math.max(sh, 0) / 100) * bondDeg;
-    const warp = 0.02 * (p.bondTemp - 25) * (1 + p.holdSec / 60);
+    // 휨: Timoshenko 바이메탈 (다이·기판 CTE 차) × 유효 온도차. (1 + t/60)은 유지 시간 동안 잠기는 응력 증가 (교육용 가정)
+    const warp = warpPerK(p.subCte) * (p.bondTemp - 25) * (1 + p.holdSec / 60);
     const tiltDeg = 0.2 * warp;
     const open = bondDeg < 0.5, short = bridge >= SPEC.bridgeMax;
     const rContact = open ? Infinity : 20 / bondDeg * (1 + 3 * voidPct / 100) + 5 * slip;
@@ -93,9 +127,9 @@
   // ---------------------------------------------------------------- M2: 광정렬 + UV 고정 (m2_model.js 재사용)
   function runM2(p, m1) {
     const cureDeg = 1 - Math.exp(-(p.uvIntensity * p.cureSec) / 200);     // 선량 200 mJ/cm²에서 63 %
-    const tiltLoss = tiltLossDb(m1.tiltDeg);
+    const tiltLoss = tiltLossDb(m1.tiltDeg, CAL.w0);
     const m2p = {
-      seed: p.seed,
+      seed: p.seed, w0: CAL.w0,
       visionErr: p.visionErr + 2 * m1.warp,          // 휨 → PIC 단면 높이 불확실성
       peakDbm: IDEAL_DBM - 2 * tiltLoss,             // 단면 기울기 → 위치로 보정 불가능한 손실 (루프백 두 면)
       fineStep: p.fineStep,
@@ -115,24 +149,39 @@
     if (m2.failed) return Object.assign(out, { skipped: true });
     const mp = Object.assign({}, M2.DEFAULTS, m2.m2p);
     const base = { y: m2.final.y, z: m2.final.z };
+    const tMin = Math.min(p.tMin === undefined ? 25 : p.tMin, 25);
     const dT = (p.tMax - 25) * m1.thermalFactor;                          // PIC 실제 온도 상승
-    const creepPerCycle = 0.015 * (1 + 10 * (1 - m2.cureDeg)) * (Math.max(dT, 0) / 15)
+    const span = (p.tMax - tMin) * m1.thermalFactor;                       // 한 사이클 온도 폭 (최저 25 ℃면 dT와 같음)
+    const creepPerCycle = 0.015 * (1 + 10 * (1 - m2.cureDeg)) * (Math.max(span, 0) / 15)
                           * m1.stress * (p.glueNl / 2);
-    const power = (pos, dTnow) => M2.loopbackDbm(pos.y, pos.z, mp) - 0.003 * dTnow;   // 열광학 효과 소량
+    // 크리프 누적: 1차(감속) 크리프로 포화. total(n) = rate·N0·(1 − e^(−n/N0)), N0 = 40 사이클 (교육용 가정)
+    // 계수는 40 ℃ 단계 시험 기준점이라 −40↔85 ℃ 같은 넓은 범위에서는 보수적(과대)일 수 있다 → 06 검증 탭에서 실측으로 보정
+    const N0 = 40, creepAt = n => creepPerCycle * N0 * (1 - Math.exp(-n / N0));
+    const power = (pos, dTnow) => Math.max(M2.loopbackDbm(pos.y, pos.z, mp) - 0.003 * dTnow, mp.floorDbm);   // 열광학 효과 소량, 파워미터 하한
     const thermal = dTnow => ({ dy: 0.0008 * p.glueNl * (p.asymPct / 10) * dTnow, dz: -0.006 * p.glueNl * dTnow });
-    let creep = { y: 0, z: 0 };
     const P0 = power(base, 0);
-    const nStep = Math.max(1, Math.round((p.tMax - 25) / 5));
+    // 한 사이클 온도 경로: 25 → 최고 → (최저) → 25, 5 ℃ 간격
+    const path = [];
+    const nUp = Math.max(1, Math.round((p.tMax - 25) / 5));
+    for (let i = 0; i <= nUp; i++) path.push(25 + (p.tMax - 25) * i / nUp);
+    if (tMin < 25) {
+      const nDn = Math.max(1, Math.round((p.tMax - tMin) / 5));
+      for (let i = 1; i <= nDn; i++) path.push(p.tMax - (p.tMax - tMin) * i / nDn);
+      const nBk = Math.max(1, Math.round((25 - tMin) / 5));
+      for (let i = 1; i <= nBk; i++) path.push(tMin + (25 - tMin) * i / nBk);
+    }
+    const dirOf = n => ({ y: 0.5 * creepAt(n), z: -creepAt(n) });   // 접착부가 아래로 처짐
     for (let c = 1; c <= p.cycles; c++) {
-      for (let i = 0; i <= nStep; i++) {
-        const T = 25 + (p.tMax - 25) * i / nStep, dTn = (T - 25) * m1.thermalFactor;
-        const th = thermal(dTn);
-        const pos = { y: base.y + creep.y + th.dy, z: base.z + creep.z + th.dz };
-        if (c === 1 || c === p.cycles) out.steps.push({ cycle: c, T, P: power(pos, dTn), dy: pos.y, dz: pos.z });
+      if (c === 1 || c === p.cycles) {
+        const creep = dirOf(c - 1);
+        for (const T of path) {
+          const dTn = (T - 25) * m1.thermalFactor, th = thermal(dTn);
+          const pos = { y: base.y + creep.y + th.dy, z: base.z + creep.z + th.dz };
+          out.steps.push({ cycle: c, T, P: power(pos, dTn), dy: pos.y, dz: pos.z });
+        }
       }
-      creep = { y: creep.y + creepPerCycle * 0.5, z: creep.z - creepPerCycle };   // 접착부가 아래로 처짐
-      const posR = { y: base.y + creep.y, z: base.z + creep.z };
-      out.cycles.push({ cycle: c, P25: power(posR, 0), creep: Math.hypot(creep.y, creep.z) });
+      const cr = dirOf(c);
+      out.cycles.push({ cycle: c, P25: power({ y: base.y + cr.y, z: base.z + cr.z }, 0), creep: Math.hypot(cr.y, cr.z) });
     }
     const minP = Math.min(...out.steps.map(s => s.P));
     return Object.assign(out, { P0, dT, creepPerCycle,
@@ -207,12 +256,13 @@
 
   // ---------------------------------------------------------------- 전체 라인
   function runLine(userParams) {
-    const p = Object.assign({}, DEFAULTS, userParams || {});
+    const nominal = Object.assign({}, DEFAULTS, userParams || {});
+    const p = nominal.procNoise ? perturb(nominal) : nominal;   // 공정 산포: 실제로 걸린 조건
     const m1 = runM1(p);
     const m2 = runM2(p, m1);
     const m3 = runM3(p, m1, m2);
     const verdict = judge(p, m1, m2, m3);
-    return { params: p, m1, m2, m3, verdict };
+    return { params: p, nominal, m1, m2, m3, verdict };
   }
 
   /** 한 변수를 바꿔 가며 N개 시편을 돌려 합격률과 주요 지표 변화를 본다 (민감도) */
@@ -237,9 +287,11 @@
     'M2 접착제 과다·비대칭 → 위치 KPI 초과': { glueNl: 6, asymPct: 50 },
     'M2 UV 부족 → M3 비가역 손실': { uvIntensity: 10, cureSec: 5, cycles: 10, tMax: 70 },
     'M3 고온 다사이클': { tMax: 85, cycles: 20 },
+    '유기 기판 (CTE 16) → 휨 → M2 실패': { subCte: 16 },
+    'GR-468식 열 사이클 (−40↔85 ℃ × 500회)': { tMax: 85, tMin: -40, cycles: 500 },
   };
 
-  const api = { VARS, DEFAULTS, SPEC, PRESETS, SOLDER_TM, runM1, runM2, runM3, judge, runLine, sweep, tiltLossDb };
+  const api = { VARS, DEFAULTS, SPEC, PRESETS, SOLDER_TM, MAT, CAL, NOISE, runM1, runM2, runM3, judge, runLine, sweep, tiltLossDb, bimetalCurvPerK, warpPerK };
   global.SiPAX_LINE = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

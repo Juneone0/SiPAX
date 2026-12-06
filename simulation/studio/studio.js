@@ -5,7 +5,10 @@
  *  02 장비·산업     : content.js 데이터를 그림
  *  03 디지털 트윈   : 3D 장비 트윈(SiPAX_DigitalTwin.html?embed, postMessage로 조종)
  *                    + 2D 라인 게임(line_game.js) 을 한 화면에서 동기 재생
- *  04 조건 실험·분석 : 단일 실행 · 민감도 · 2변수 공정 창 · 몬테카를로 수율 · 실험 기록
+ *  04 제어·인터록   : studio/control.js
+ *  05 조건 실험·분석 : 단일 실행 · 민감도 · 공정 창 · 몬테카를로 · (DOE·다채널: extras.js) · 실험 기록
+ *  06 검증·개선     : studio/verify.js
+ * 다른 파일은 window.STUDIO 로 이 파일의 상태·함수를 씁니다.
  * 공정 계산은 전부 line_model.js(runLine) 하나로 한다 → 트윈과 분석 결과가 항상 같다.
  * ===================================================================== */
 (function () {
@@ -19,9 +22,11 @@
   const varDef = k => ALLV.find(v => v.k === k);
   const modOf = k => Object.keys(L.VARS).find(m => L.VARS[m].some(v => v.k === k));
   const S = L.SPEC;
+  const EDU = { temp: 80, force: 5 };
+  const eduOver = () => state.edu && (state.bondTemp > EDU.temp || state.bondForce > EDU.force);
 
   // ================================================================= 탭 전환 · 주소
-  const TABS = ['learn', 'industry', 'twin', 'lab'];
+  const TABS = ['learn', 'industry', 'twin', 'control', 'lab', 'verify'];
   let curTab = null;
   const onShow = {};
   function showTab(k) {
@@ -73,7 +78,8 @@
         `<div class="sl"><span>${v.label}</span><output data-o="${v.k}"></output><input type="range" min="${v.min}" max="${v.max}" step="${v.step}" data-k="${v.k}" aria-label="${v.label}"></div>`).join('')}
         ${m === 'M2' ? '<label class="row"><input type="checkbox" class="precomp">경화 수축 선보정 (예상 이동만큼 미리 반대로)</label>' : ''}</fieldset>`).join('') +
       `<fieldset style="--c:var(--muted)"><legend>시편</legend><div class="sl"><span>시편 번호 (난수 seed)</span><output data-o="seed"></output><input type="range" min="1" max="50" step="1" data-k="seed" aria-label="시편 번호"></div>
-        <p class="note" style="margin-top:6px">같은 레시피라도 시편마다 비전 초기 오차·잡음이 달라집니다 (실제 공정 산포).</p></fieldset>
+        <p class="note" style="margin-top:6px">같은 레시피라도 시편마다 비전 초기 오차·잡음이 달라집니다 (실제 공정 산포).</p>
+        <label class="row"><input type="checkbox" class="edu">교육 모드 한도 (≤ ${EDU.temp} ℃ · ≤ ${EDU.force} N)</label><p class="edu-warn" hidden></p></fieldset>
        <button class="ghost reset" type="button">기본 레시피로 되돌리기</button>`;
     const sel = host.querySelector('.preset');
     const api = {
@@ -86,6 +92,10 @@
           o.classList.toggle('chg', k !== 'seed' && state[k] !== L.DEFAULTS[k]);
         });
         host.querySelector('.precomp').checked = !!state.precomp;
+        host.querySelector('.edu').checked = !!state.edu;
+        ['bondTemp', 'bondForce'].forEach(k => host.querySelector(`[data-o="${k}"]`).classList.toggle('over', !!state.edu && state[k] > (k === 'bondTemp' ? EDU.temp : EDU.force)));
+        const ew = host.querySelector('.edu-warn'); ew.hidden = !eduOver();
+        ew.textContent = '⚠ 교육 모드 한도 초과: 실물 장비라면 E600 레시피 인터록으로 시작이 막힙니다. 트윈에서는 확인 후 진행할 수 있습니다.';
         const idx = pnames.findIndex(n => { const p = Object.assign({}, L.DEFAULTS, L.PRESETS[n]); return ALLV.every(v => p[v.k] === state[v.k]) && !!p.precomp === !!state.precomp; });
         sel.value = idx >= 0 ? String(idx) : '';
       },
@@ -96,6 +106,7 @@
       state[k] = +e.target.value; changed(api);
     });
     host.querySelector('.precomp').addEventListener('change', e => { state.precomp = e.target.checked; changed(api); });
+    host.querySelector('.edu').addEventListener('change', e => { state.edu = e.target.checked; changed(null); });
     sel.addEventListener('change', () => { if (sel.value !== '') setRecipe(L.PRESETS[pnames[+sel.value]]); });
     host.querySelector('.reset').addEventListener('click', () => setRecipe({}));
     recipes.push(api); api.sync();
@@ -387,8 +398,17 @@
     log(`${t2s(t)} · ⚠ <b>${e.mod} ${e.level === 'ng' ? '불량' : '주의'}: ${e.title}</b> — ${e.short}`, e.level);
     t3({ cmd: 'flag', mod: e.mod, level: e.level });
   }
-  function startGame() {
+  function startGame(force) {
     if (game.playing) return;
+    if (eduOver() && force !== true) {
+      if (curTab !== 'twin') location.hash = 'twin';
+      const h = $('#handle'); h.hidden = false; h.className = 'handle';
+      h.innerHTML = `<h3>⛔ E600 레시피 인터록 · 교육 모드 한도 초과</h3><p>접합 온도 ${state.bondTemp} ℃ / 하중 ${state.bondForce} N — 교육 모드 한도는 ≤ ${EDU.temp} ℃ · ≤ ${EDU.force} N입니다. 실물 장비라면 여기서 시작이 막힙니다.</p>
+        <div class="opts"><button class="big" id="edu-go">트윈 전용으로 계속</button><button id="edu-fit">한도 안으로 낮추기</button></div>`;
+      $('#edu-go').onclick = () => startGame(true);
+      $('#edu-fit').onclick = () => { state.bondTemp = Math.min(state.bondTemp, EDU.temp); state.bondForce = Math.min(state.bondForce, EDU.force); changed(null); h.innerHTML += '<p>한도 안으로 낮췄습니다. 이 온도에서는 솔더가 녹지 않아 M1 미접합이 납니다 — 시연은 원리 확인용, 접합 실험은 트윈에서 하는 이유입니다.</p>'; };
+      return;
+    }
     if (curTab !== 'twin') location.hash = 'twin';
     logEl.innerHTML = ''; $('#handle').hidden = true;
     state.seed = 1 + Math.floor(Math.random() * 50); changed(null);
@@ -399,7 +419,7 @@
     log(`레시피: M1 ${state.bondTemp} ℃ · ${state.bondForce} N · ${state.holdSec} s / M2 접착제 ${state.glueNl} nL · UV ${state.uvIntensity}×${state.cureSec} / M3 ${state.tMax} ℃ × ${state.cycles}회 · 시편 #${state.seed}`);
     game.start(cur); tick();
   }
-  $('#run').addEventListener('click', startGame);
+  $('#run').addEventListener('click', () => startGame());
   function tick() {
     if (game.sc) { $('#g-prog').style.width = (100 * Math.min(game.t / game.sc.T, 1)).toFixed(1) + '%'; $('#t-clock').textContent = `${game.t.toFixed(1)} / ${game.sc.T.toFixed(1)} s`; }
     if (game.playing) requestAnimationFrame(tick);
@@ -418,7 +438,7 @@
       h.innerHTML = `<h3>판정: 양품 · 출하 (+100)</h3>${extra}<p>광 손실 ${fmt(r.m2.il)} dB · 위치 오차 ${fmt(r.m2.finalErr)} µm · 회복 손실 ${r.m3.skipped ? '-' : fmt(r.m3.recovLoss)} dB</p>
         ${score.good >= score.goal ? '<p><b>생산 목표 달성!</b> 다른 미션에 도전해 보세요.</p>' : ''}
         <div class="opts"><button class="big" id="h-next">다음 시편 투입</button><button id="h-ana">04 분석에서 자세히</button></div>`;
-      $('#h-next').onclick = startGame; $('#h-ana').onclick = () => { location.hash = 'lab=run'; }; hud(); return;
+      $('#h-next').onclick = () => startGame(); $('#h-ana').onclick = () => { location.hash = 'lab=run'; }; hud(); return;
     }
     score.bad++; score.pts -= 30; hud(); h.className = 'handle';
     const ng = r.verdict.findings.filter(f => f.level === 'ng');
@@ -437,7 +457,7 @@
       <p><b>2단계.</b> 불량 시편 처리</p>
       <div class="opts"><button class="big" id="h-fix">레시피 고치러 가기</button><button id="h-again">같은 레시피로 한 번 더</button><button id="h-ana">04 분석에서 원인 보기</button></div>`;
     $('#h-fix').onclick = () => flash(r.verdict.rootCause);
-    $('#h-again').onclick = startGame;
+    $('#h-again').onclick = () => startGame();
     $('#h-ana').onclick = () => { location.hash = 'lab=run'; };
   }
   function flash(mod) {
@@ -455,7 +475,7 @@
   // ================================================================= 04 · 조건 실험·분석
   let sub = 'run';
   function setSub(k) {
-    if (!['run', 'sweep', 'window', 'mc', 'log'].includes(k)) k = 'run';
+    if (!['run', 'sweep', 'window', 'mc', 'doe', 'multi', 'log'].includes(k)) k = 'run';
     sub = k;
     $$('.subtabs [data-sub]').forEach(b => b.setAttribute('aria-selected', b.dataset.sub === k));
     $$('.sub').forEach(s => { s.hidden = s.id !== 'sub-' + k; });
@@ -470,7 +490,9 @@
     if (sub === 'window' && !pwDone) runWindow();
     if (sub === 'mc' && !mcDone) runMC();
     if (sub === 'log') renderRecords();
+    if (subHooks[sub]) subHooks[sub]();
   }
+  const subHooks = {};
   let swDone = false, pwDone = false, mcDone = false;
   listeners.push(() => {
     swDone = pwDone = mcDone = false;
@@ -554,10 +576,10 @@
     // M3
     if (r.m3.skipped) { $('#c-m3').innerHTML = '<p class="note">M2 정렬 실패로 열 평가를 하지 않았습니다.</p>'; return; }
     const first = r.m3.steps.filter(s => s.cycle === 1), last = r.m3.steps.filter(s => s.cycle === p.cycles);
-    const ser = [{ name: '1회차 승온', color: 'var(--s1)', points: first.map(s => [s.T, s.P]), dots: true, r: 3 }];
-    if (p.cycles > 1) ser.push({ name: `${p.cycles}회차 승온`, color: 'var(--s2)', points: last.map(s => [s.T, s.P]), dots: true, r: 3 });
+    const ser = [{ name: '1회차 (승온→냉각)', color: 'var(--s1)', points: first.map(s => [s.T, s.P]), dots: true, r: 3 }];
+    if (p.cycles > 1) ser.push({ name: `${p.cycles}회차`, color: 'var(--s2)', points: last.map(s => [s.T, s.P]), dots: true, r: 3 });
     const allP = r.m3.steps.map(s => s.P); let y1 = Math.max(...allP) + 0.1, y0 = Math.min(...allP) - 0.1; if (y1 - y0 < 0.6) y0 = y1 - 0.6;
-    V.line($('#c-m3'), { height: 200, xLabel: '온도 (℃)', xName: '온도', yUnit: 'dBm', yDomain: [y0, y1], xDomain: [25, p.tMax], series: ser,
+    V.line($('#c-m3'), { height: 200, xLabel: '온도 (℃)', xName: '온도', yUnit: 'dBm', yDomain: [y0, y1], xDomain: [Math.min(25, p.tMin ?? 25), p.tMax], series: ser,
       refs: [{ y: r.m3.P0 - S.driftMax, label: `기준: 시작 대비 −${S.driftMax} dB`, cls: 'crit' }] });
   }
 
@@ -574,6 +596,8 @@
     uvIntensity: 'UV 선량(세기 × 시간)이 부족하면 덜 굳어 M3 열 사이클에서 접착부가 처집니다 (비가역 손실).',
     cureSec: 'UV 경화 시간도 선량을 결정합니다. 200 mJ/cm²에서 경화도 63 %, 400 mJ/cm² 이상이면 86 % 이상.',
     tMax: 'M3 최고 온도가 높을수록 열팽창·크리프가 커져 드리프트와 회복 손실이 늘어납니다.',
+    subCte: '인터포저(기판) 열팽창계수가 실리콘 다이(2.6 ppm/K)와 멀수록 접합 후 냉각 때 휨이 커집니다 (Timoshenko 바이메탈 식). 유리 인터포저 3.46 ppm/K는 휨이 작고, 유기 기판(15–17 ppm/K)은 휨이 커서 M2 단면 기울기 손실·정렬 실패로 이어집니다.',
+    tMin: '최저 온도를 낮추면 한 사이클의 온도 폭이 커져 접착부 크리프가 빨라집니다. GR-468식 −40↔85 ℃는 125 K 폭입니다.',
     cycles: '열 사이클이 반복될수록 크리프가 누적되어 냉각 후에도 회복되지 않는 손실이 늘어납니다.',
   };
   const keyOpts = ALLV.map(v => `<option value="${v.k}">${modOf(v.k)} · ${v.label} (${v.u})</option>`).join('');
@@ -675,11 +699,13 @@
   // ---- D. 몬테카를로
   $('#mc-run').addEventListener('click', runMC);
   $('#mc-n').addEventListener('change', runMC);
+  $('#mc-noise').addEventListener('change', runMC);
   function runMC() {
     const N = +$('#mc-n').value;
     $('#mc-run').disabled = true; $('#mc-run').textContent = '계산 중…';
     setTimeout(() => {
-      const rs = []; for (let s = 1; s <= N; s++) rs.push(L.runLine(Object.assign({}, state, { seed: s })));
+      const rs = []; const noise = $('#mc-noise').checked;
+      for (let s = 1; s <= N; s++) rs.push(L.runLine(Object.assign({}, state, { seed: s, procNoise: noise })));
       mcDone = true; $('#mc-run').disabled = false; $('#mc-run').textContent = '수율 시뮬레이션 실행';
       const ok = rs.filter(r => !r.m2.failed);
       const errs = ok.map(r => r.m2.finalErr), ils = ok.map(r => r.m2.il);
@@ -755,5 +781,8 @@
   drawTIR(); drawCoupling(); drawEvo(2);
   let rsz = null;
   addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { drawCoupling(); if (curTab === 'lab') { swDone = mcDone = false; refreshLab(); if (sub === 'window') drawWindow(); } }, 200); });
-  route();
+  window.STUDIO = { L, M2, C, V, $, $$, fmt, state, changed, setRecipe, listeners, onShow, subHooks, setSub, showTab, addRecord, tile, lvl, MODS, MCOL, ALLV, varDef, modOf, EDU,
+    t3, startGame, setSpeed, get curTab() { return curTab; }, get sub() { return sub; }, invalidate() { swDone = pwDone = mcDone = false; } };
+  // 다른 스크립트(control/verify/extras)가 onShow·subHooks 를 등록한 뒤 첫 화면을 띄운다
+  document.addEventListener('DOMContentLoaded', route);
 })();

@@ -20,10 +20,12 @@
   <nav class="tabs" role="tablist" aria-label="스튜디오 단계">
     <button role="tab" data-tab="learn" aria-selected="true"><i>01</i>기본 개념</button>
     <button role="tab" data-tab="industry" aria-selected="false"><i>02</i>장비·산업 현황</button>
-    <button role="tab" data-tab="twin" aria-selected="false"><i>03</i>공정 디지털 트윈</button>
-    <button role="tab" data-tab="lab" aria-selected="false"><i>04</i>조건 실험·분석</button>
+    <button role="tab" data-tab="twin" aria-selected="false"><i>03</i>디지털 트윈</button>
+    <button role="tab" data-tab="control" aria-selected="false"><i>04</i>제어·인터록</button>
+    <button role="tab" data-tab="lab" aria-selected="false"><i>05</i>조건 실험·분석</button>
+    <button role="tab" data-tab="verify" aria-selected="false"><i>06</i>검증·개선</button>
   </nav>
-  <span class="sim-badge" title="모든 공정 수치는 중간 설계 보고서의 설계값을 기준점으로 맞춘 교육용 모델의 계산값입니다">교육용 시뮬레이션 계산값</span>
+  <button class="ghost present-btn" id="present-btn" title="발표 순서대로 화면을 넘깁니다 (← → 키)">▶ 발표 모드</button>
 </header>
 
 <main>
@@ -39,7 +41,9 @@
         <a href="#learn-why"><b>01</b>개념<small>왜 빛인가 · 소자 · 결합</small></a>
         <a href="#industry"><b>02</b>산업<small>CPO 제품 · 장비 · 시장</small></a>
         <a href="#twin"><b>03</b>트윈<small>M1 → M2 → M3 공정</small></a>
-        <a href="#lab"><b>04</b>분석<small>민감도 · 공정 창 · 수율</small></a>
+        <a href="#control"><b>04</b>제어<small>PID · 인터록 · 고장 주입</small></a>
+        <a href="#lab"><b>05</b>분석<small>민감도 · 공정 창 · DOE · 수율</small></a>
+        <a href="#verify"><b>06</b>검증<small>모델 근거 · 보정 · 개선</small></a>
       </div>
     </div>
   </div>
@@ -82,7 +86,7 @@
       <div class="cards comp" id="comp-cards"></div>
     </article>
 
-    <article class="sec">
+    <article class="sec" id="learn-coupling">
       <header><span class="kicker">4 · 패키징</span><h2>가장 어려운 1 µm: 광섬유 결합</h2>
         <p>칩 단면의 빛(모드)과 광섬유 배열(FAU)의 빛이 겹치는 만큼만 전달됩니다. 두 모드를 같은 크기의 가우시안으로 보면 결합 효율은 <code>η = exp(−(d/w₀)²)</code>입니다. SiPAX 설계값 w₀ = 5.2 µm에서 <b>1 µm 어긋나면 0.16 dB</b>를 잃습니다. 아래 값을 바꿔 보세요.</p></header>
       <div class="split">
@@ -101,6 +105,15 @@
           <div id="cpl-chart" class="chart"></div>
           <p class="note">곡선: 현재 w₀에서 횡방향 오차별 한 면 손실. 점선은 SiPAX 장비 기준(±1 µm). 루프백 측정(입력·출력 섬유가 같은 FAU)은 두 면 손실이 더해집니다.</p>
         </div>
+      </div>
+    </article>
+
+    <article class="sec" id="learn-budget">
+      <header><span class="kicker">4-2 · 링크 전체</span><h2>CPO 광 링크 손실 예산: SiPAX가 맡는 몫</h2>
+        <p>레이저에서 검출기까지 빛은 여러 단계에서 줄어듭니다. 수신기가 받아야 하는 최소 광파워(감도)보다 남는 여유(마진)가 있어야 링크가 동작합니다. 그중 <b>FAU–PIC 결합 두 곳</b>이 SiPAX M2가 만드는 손실이며, 값은 지금 레시피의 트윈 계산값을 그대로 씁니다.</p></header>
+      <div class="card">
+        <div id="budget" class="budget"></div>
+        <p class="note">FAU 결합 외 항목은 공개 문헌에서 흔히 보이는 범위의 <b>교육용 대표값</b>입니다 (제품마다 다름). FAU 결합 한 곳 = 트윈 M2 광 결합 손실(루프백이라 두 면의 합)의 절반. 레시피를 05 탭에서 바꾸면 이 그림도 바뀝니다.</p>
       </div>
     </article>
 
@@ -171,6 +184,13 @@
     </article>
 
     <article class="sec">
+      <header><span class="kicker">신뢰성</span><h2>광 부품 신뢰성 시험 조건과 SiPAX M3</h2>
+        <p>상용 광 모듈·광 엔진은 Telcordia GR-468 계열, JEDEC 시험 조건으로 검증합니다. SiPAX M3 기본 시험(25→40 ℃, 1회)은 교육용 공정 확인 수준이라, 트윈에 표준에 가까운 조건 프리셋을 추가했습니다.</p></header>
+      <div class="table-wrap"><table class="tbl" id="std-tbl">
+        <thead><tr><th>시험</th><th>대표 조건</th><th>무엇을 보나</th><th>SiPAX 트윈</th></tr></thead><tbody></tbody></table></div>
+    </article>
+
+    <article class="sec">
       <header><span class="kicker">한국</span><h2>국내 동향</h2></header>
       <div class="cards two" id="korea"></div>
     </article>
@@ -238,7 +258,81 @@
   </div>
 </section>
 
-<!-- =============================================================== 탭 4: 조건 실험·분석 -->
+<!-- =============================================================== 탭 4: 제어·인터록 -->
+<section class="tab" id="tab-control" role="tabpanel" aria-label="제어 루프와 인터록" hidden>
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">04 · Control &amp; Interlock</p>
+      <h1>장비는 어떻게 스스로 지키나</h1>
+      <p class="lead">본딩 하중(10 ms 루프)과 히터 온도는 PID로 제어하고, 문·덮개·과열 같은 위험은 상태 기계와 인터록이 막습니다. 게인을 바꿔 응답을 보고, 고장을 직접 넣어 장비가 어떻게 멈추고 복구하는지 확인하세요.</p>
+    </div>
+
+    <article class="sec" id="ctl-pid">
+      <header><span class="kicker">1 · PID 제어</span><h2>계단 응답으로 게인 튜닝하기</h2>
+        <p>미분은 측정값에 걸고(설정값이 바뀔 때 튀지 않게), 출력이 한계에 붙으면 적분을 멈추는 <b>조건부 적분(anti-windup)</b>을 씁니다. SiPAX 제어 코드 <code>pid.py</code>와 같은 구조입니다. 플랜트는 1차 지연 + 데드타임 모델(교육용 추정값)입니다.</p></header>
+      <div class="ctl-layout">
+        <div class="panel">
+          <div class="seg-ctl" id="pid-loop" role="group" aria-label="제어 루프">
+            <button data-loop="force" aria-pressed="true">본딩 하중 (N)</button><button data-loop="heater" aria-pressed="false">히터 온도 (℃)</button>
+          </div>
+          <label style="margin-top:12px">게인 프리셋 <select id="pid-preset"></select></label>
+          <div class="ctl-grid one">
+            <label>Kp (비례) <output id="pid-kp-v"></output><input id="pid-kp" type="range"></label>
+            <label>Ki (적분, /s) <output id="pid-ki-v"></output><input id="pid-ki" type="range"></label>
+            <label>Kd (미분, s) <output id="pid-kd-v"></output><input id="pid-kd" type="range"></label>
+            <label>설정값 <output id="pid-sp-v"></output><input id="pid-sp" type="range"></label>
+            <label>센서 잡음 <output id="pid-noise-v"></output><input id="pid-noise" type="range" min="0" max="3" step="0.1" value="0"></label>
+          </div>
+          <label class="tgl" style="margin-top:10px"><input type="checkbox" id="pid-aw" checked>적분 와인드업 방지 (조건부 적분)</label>
+          <label class="tgl"><input type="checkbox" id="pid-dist" checked><span id="pid-dist-t">외란 넣기</span></label>
+        </div>
+        <div class="ctl-main">
+          <div class="kpis" id="pid-kpi"></div>
+          <div class="charts two">
+            <div class="panel"><div class="panel-h"><h2 id="pid-pv-t">응답</h2><span class="hint-s" id="pid-pv-u"></span></div><div class="chart" id="c-pid-pv"></div></div>
+            <div class="panel"><div class="panel-h"><h2>제어 출력</h2><span class="hint-s">% · 0–100 % 로 제한</span></div><div class="chart" id="c-pid-u"></div></div>
+          </div>
+          <p class="insight" id="pid-ins"></p>
+        </div>
+      </div>
+    </article>
+
+    <article class="sec" id="ctl-fsm">
+      <header><span class="kicker">2 · 상태 기계 · 고장 주입</span><h2>정상 사이클과 알람·복구</h2>
+        <p>장비 소프트웨어는 정해진 상태 사이만 이동합니다. 사이클을 돌리는 중에 오른쪽 버튼으로 고장을 넣으면, 에러 코드(<code>errors.py</code>와 같은 체계)·알람·안전 동작·복구 경로가 그대로 나타납니다.</p></header>
+      <div class="fsm-layout">
+        <div class="panel">
+          <svg id="fsm-svg" class="demo-svg" viewBox="0 0 900 340" role="img" aria-label="장비 상태 기계"></svg>
+          <div class="run-bar" style="margin-top:10px">
+            <button class="primary" id="fsm-run">▶ 정상 사이클 실행</button>
+            <button class="ghost" id="fsm-reset">RESET (알람 해제)</button>
+            <span class="hint-s" id="fsm-state">상태: IDLE</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h2>고장 주입</h2><span class="hint-s">사이클 중에 누르세요</span></div>
+          <div class="faults" id="faults"></div>
+          <div class="alarm" id="alarm" hidden></div>
+          <div class="log" id="fsm-log"><div>▶ 정상 사이클 실행을 누르세요.</div></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="sec" id="ctl-matrix">
+      <header><span class="kicker">3 · 인터록 매트릭스</span><h2>어떤 신호가 무엇을 막는가</h2>
+        <p>인터록은 소프트웨어 판단보다 먼저 동작하도록 하드웨어(릴레이·안전 PLC 입력)와 소프트웨어 이중으로 둡니다.</p></header>
+      <div class="table-wrap"><table class="tbl" id="ilk-tbl"><thead><tr><th>입력 신호</th><th>코드</th><th>즉시 동작</th><th>막는 위험</th><th>복구 조건</th></tr></thead><tbody></tbody></table></div>
+    </article>
+
+    <article class="sec" id="ctl-edu">
+      <header><span class="kicker">4 · 교육 모드</span><h2>강의실 시연 한도: ≤ 80 ℃ · ≤ 5 N</h2>
+        <p>실제 접합에는 솔더 융점(138 ℃) 이상과 10 N 안팎의 하중이 필요합니다. 학생이 직접 만지는 시연에서는 화상·파손을 막기 위해 한도를 낮추고, 그 이상은 트윈에서만 실험합니다.</p></header>
+      <div class="cards three" id="edu-cards"></div>
+    </article>
+  </div>
+</section>
+
+<!-- =============================================================== 탭 5: 조건 실험·분석 -->
 <section class="tab" id="tab-lab" role="tabpanel" aria-label="공정 조건 실험과 데이터 분석" hidden>
   <div class="lab-grid">
     <aside class="panel side">
@@ -253,7 +347,9 @@
         <button data-sub="sweep" aria-selected="false"><i>B</i>민감도 · 1변수</button>
         <button data-sub="window" aria-selected="false"><i>C</i>공정 창 · 2변수</button>
         <button data-sub="mc" aria-selected="false"><i>D</i>수율 · 몬테카를로</button>
-        <button data-sub="log" aria-selected="false"><i>E</i>실험 기록·비교 <span class="cnt" id="rec-cnt">0</span></button>
+        <button data-sub="doe" aria-selected="false"><i>E</i>요인 실험 DOE</button>
+        <button data-sub="multi" aria-selected="false"><i>F</i>다채널 6축 정렬</button>
+        <button data-sub="log" aria-selected="false"><i>G</i>실험 기록 <span class="cnt" id="rec-cnt">0</span></button>
       </nav>
 
       <!-- A. 단일 실행 -->
@@ -306,8 +402,9 @@
       <div class="sub" id="sub-mc" hidden>
         <div class="panel tool-row">
           <label>시편 수 <select id="mc-n"><option>30</option><option selected>100</option><option>200</option></select></label>
+          <label class="tgl"><input type="checkbox" id="mc-noise" checked>공정 산포 포함 (온도 ±2 ℃, 하중 ±3 % 등)</label>
           <button class="primary" id="mc-run">수율 시뮬레이션 실행</button>
-          <span class="hint-s">같은 레시피로 시편 번호(비전 초기 오차·잡음)만 바꿔 반복합니다.</span>
+          <span class="hint-s">같은 레시피로 시편을 반복합니다. 산포를 끄면 비전 초기 오차·잡음만 달라집니다.</span>
         </div>
         <div class="kpis" id="mc-kpi"></div>
         <div class="charts two">
@@ -318,7 +415,47 @@
         </div>
       </div>
 
-      <!-- E. 실험 기록 -->
+      <!-- E. DOE -->
+      <div class="sub" id="sub-doe" hidden>
+        <div class="panel">
+          <div class="panel-h"><h2>2수준 완전요인 실험 설계</h2><span class="hint-s">요인 2~4개 · 각 조합을 시편 여러 개로 반복 (공정 산포 포함)</span></div>
+          <div id="doe-factors" class="doe-factors"></div>
+          <div class="tool-row flat">
+            <label>응답 (결과 지표) <select id="doe-resp"><option value="pass">합격률 (%)</option><option value="il">M2 광 결합 손실 (dB)</option><option value="err">M2 최종 위치 오차 (µm)</option><option value="recov">M3 회복 안 되는 손실 (dB)</option></select></label>
+            <label>조합당 반복 <select id="doe-rep"><option>4</option><option selected>8</option><option>16</option></select></label>
+            <button class="primary" id="doe-run">요인 실험 실행</button>
+          </div>
+        </div>
+        <p class="insight" id="doe-ins"></p>
+        <div class="charts two">
+          <div class="panel"><div class="panel-h"><h2>주효과 (높음 − 낮음)</h2><span class="hint-s" id="doe-unit"></span></div><div class="chart" id="c-doe-main"></div></div>
+          <div class="panel"><div class="panel-h"><h2>주효과 그림</h2><span class="hint-s">낮음 → 높음 수준의 응답 평균</span></div><div class="chart" id="c-doe-lines"></div></div>
+        </div>
+        <div class="panel"><div class="panel-h"><h2>교호작용 (두 요인이 함께 바뀔 때의 추가 효과)</h2></div><div id="doe-int"></div></div>
+        <div class="table-wrap"><table class="tbl" id="doe-tbl"><thead></thead><tbody></tbody></table></div>
+      </div>
+
+      <!-- F. 다채널 -->
+      <div class="sub" id="sub-multi" hidden>
+        <div class="panel">
+          <div class="panel-h"><h2>다채널 FAU 6축 정렬</h2><span class="hint-s">CPO 광 엔진은 광섬유 여러 가닥(피치 127 µm)을 한 번에 맞춥니다</span></div>
+          <p class="note" style="margin-top:0">SiPAX M2 트윈은 한 채널의 Y·Z 위치를 맞춥니다. 실제 다채널 FAU는 <b>롤(θz)</b>이 남으면 바깥 채널일수록 위치가 어긋나고, <b>간격(X)</b>과 <b>기울기(θx·θy)</b>도 손실을 만듭니다. 세 가지 정렬 전략의 채널별 손실을 비교합니다.</p>
+          <div class="ctl-grid four">
+            <label>채널 수 <output id="mc-ch-v"></output><input id="mc-ch" type="range" min="4" max="16" step="4" value="8"></label>
+            <label>초기 롤 오차 θz <output id="mc-roll-v"></output><input id="mc-roll" type="range" min="0" max="1000" step="10" value="200"></label>
+            <label>기울기 θx·θy <output id="mc-tilt-v"></output><input id="mc-tilt" type="range" min="0" max="1" step="0.05" value="0.2"></label>
+            <label>초기 간격 X <output id="mc-gap-v"></output><input id="mc-gap" type="range" min="2" max="40" step="1" value="15"></label>
+          </div>
+        </div>
+        <div class="kpis" id="multi-kpi"></div>
+        <div class="charts two">
+          <div class="panel"><div class="panel-h"><h2>채널별 결합 손실 (한 면)</h2><span class="hint-s">dB · 낮을수록 좋음</span></div><div class="chart" id="c-multi"></div></div>
+          <div class="panel"><div class="panel-h"><h2>간격(X) 스캔</h2><span class="hint-s">dB · 6축 정렬은 접촉 안전 거리까지 간격을 줄임</span></div><div class="chart" id="c-gap"></div></div>
+        </div>
+        <div class="panel explain" id="multi-explain"></div>
+      </div>
+
+      <!-- G. 실험 기록 -->
       <div class="sub" id="sub-log" hidden>
         <div class="panel tool-row">
           <span class="hint-s">왼쪽 ‘저장’ 또는 디지털 트윈에서 공정을 끝낼 때마다 기록됩니다. 행을 누르면 그 조건을 다시 불러옵니다.</span>
@@ -330,7 +467,72 @@
     </div>
   </div>
 </section>
+
+<!-- =============================================================== 탭 6: 검증·개선 -->
+<section class="tab" id="tab-verify" role="tabpanel" aria-label="모델 검증과 개선" hidden>
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">06 · Verification &amp; Improvement</p>
+      <h1>이 숫자를 믿어도 되는가</h1>
+      <p class="lead">모델마다 어떤 식과 가정을 썼고 얼마나 믿을 수 있는지 밝히고, 해석해·문헌값과 대조합니다. 실측 데이터를 넣으면 모델을 보정할 수 있고, 중간 설계 대비 기말 개선 효과와 트러블슈팅 과정을 숫자로 보여 줍니다.</p>
+    </div>
+
+    <article class="sec" id="ver-basis">
+      <header><span class="kicker">1 · 모델 근거</span><h2>식 · 가정 · 출처 · 신뢰 수준</h2>
+        <p><span class="st ok">물리 법칙</span> 교과서 식 그대로 · <span class="st warn">문헌 근사</span> 문헌 식을 단순화하거나 대표값 사용 · <span class="st ng">교육용 가정</span> 경향만 맞춘 가정값, 실측 보정 필요</p></header>
+      <div class="table-wrap"><table class="tbl" id="basis-tbl"><thead><tr><th>모델</th><th>식</th><th>가정</th><th>출처</th><th>신뢰 수준</th></tr></thead><tbody></tbody></table></div>
+    </article>
+
+    <article class="sec" id="ver-check">
+      <header><span class="kicker">2 · 대조 검증</span><h2>해석해 · 설계값과 모델 계산 비교</h2>
+        <p>아래 값은 페이지를 열 때 모델을 실제로 돌려서 계산합니다 (보정을 적용하면 바뀝니다).</p></header>
+      <div class="table-wrap"><table class="tbl" id="check-tbl"><thead><tr><th>항목</th><th>기준값</th><th>기준의 출처</th><th>모델 계산</th><th>차이</th><th>판정</th></tr></thead><tbody></tbody></table></div>
+    </article>
+
+    <article class="sec" id="ver-cal">
+      <header><span class="kicker">3 · 실측 보정</span><h2>측정 CSV를 넣어 모델 맞추기</h2>
+        <p>시뮬레이터는 식으로 결과를 만들고, <b>디지털 트윈</b>은 실제 장비의 측정값으로 계속 보정될 때 비로소 트윈이 됩니다. 지금 SiPAX 트윈은 실물 장비가 없어 <b>보정 전 시뮬레이터 단계</b>입니다. 측정 데이터가 생기면 여기서 모드 반경 w₀와 휨 배율을 맞춥니다.</p></header>
+      <div class="split">
+        <div class="panel">
+          <div class="panel-h"><h2>데이터</h2><span class="hint-s">열: kind,x,y</span></div>
+          <p class="note" style="margin-top:0"><code>loss,오차µm,손실dB</code> 행은 w₀를, <code>warp,온도℃,휨µm</code> 행은 휨 배율을 맞춥니다.</p>
+          <textarea id="cal-text" class="cal-text" spellcheck="false" aria-label="보정용 CSV"></textarea>
+          <div class="run-bar" style="margin-top:8px">
+            <button class="ghost" id="cal-demo">가상 예시 데이터</button>
+            <label class="ghost file-btn">CSV 파일 열기<input type="file" id="cal-file" accept=".csv,text/csv"></label>
+            <button class="primary" id="cal-fit">맞추기 (회귀)</button>
+          </div>
+          <div class="kpis small" id="cal-kpi" style="margin-top:12px"></div>
+          <div class="run-bar"><button class="primary" id="cal-apply" disabled>보정값을 모델에 적용</button><button class="ghost" id="cal-reset">기본값으로</button></div>
+          <p class="note" id="cal-note"></p>
+        </div>
+        <div class="charts">
+          <div class="panel"><div class="panel-h"><h2>횡방향 오차 vs 결합 손실</h2><span class="hint-s">dB · 점 = 데이터, 선 = 모델</span></div><div class="chart" id="c-cal-w0"></div></div>
+          <div class="panel"><div class="panel-h"><h2>접합 온도 vs 휨</h2><span class="hint-s">µm · 점 = 데이터, 선 = 모델</span></div><div class="chart" id="c-cal-warp"></div></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="sec" id="ver-imp">
+      <header><span class="kicker">4 · 중간 → 기말</span><h2>개선 전후를 같은 조건에서 비교</h2>
+        <p>같은 공정 산포(온도 ±2 ℃, 하중 ±3 % 등)를 넣고 시편 100개씩 돌립니다. 기말 레시피는 트러블슈팅 결과(아래 5절)를 반영한 것입니다.</p></header>
+      <div class="split">
+        <div class="panel"><div class="panel-h"><h2>지표별 비교</h2><span class="hint-s">막대 길이 = 상대 크기</span></div><div id="imp-rows" class="imp-rows"></div></div>
+        <div class="panel"><div class="panel-h"><h2>바꾼 것</h2></div><div class="table-wrap flat"><table class="tbl" id="imp-tbl"><thead><tr><th>항목</th><th>중간 설계</th><th>기말 개선</th><th>근거</th></tr></thead><tbody></tbody></table></div>
+          <p class="note" id="imp-note"></p></div>
+      </div>
+    </article>
+
+    <article class="sec" id="ver-ts">
+      <header><span class="kicker">5 · 트러블슈팅 기록</span><h2>문제 → 원인 → 조치 → 결과</h2>
+        <p>각 항목의 숫자는 이 페이지에서 모델로 다시 계산한 값입니다. 원본 기록은 <a href="https://github.com/Juneone0/SiPAX/issues" target="_blank" rel="noopener">GitHub Issues</a>에 남깁니다.</p></header>
+      <div class="ts" id="ts"></div>
+    </article>
+  </div>
+</section>
 </main>
+
+<div class="presenter" id="presenter" hidden><button class="ghost" id="pr-prev" aria-label="이전">←</button><div class="pr-body"><b id="pr-step"></b><span id="pr-text"></span></div><button class="ghost" id="pr-next" aria-label="다음">→</button><button class="ghost" id="pr-close" aria-label="발표 모드 끝내기">✕</button></div>
 
 <footer class="foot">
   <span>SiPAX · Silicon Photonics Assembly &amp; alignment eXperience — 강준원 · 이연서 · 첨단패키징기술 PBL</span>
@@ -343,5 +545,8 @@
 <script src="studio/charts.js"></script>
 <script src="studio/content.js"></script>
 <script src="studio/studio.js"></script>
+<script src="studio/control.js"></script>
+<script src="studio/verify.js"></script>
+<script src="studio/extras.js"></script>
 </body>
 </html>
