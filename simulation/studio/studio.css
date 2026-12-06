@@ -382,3 +382,25 @@ body.presenting .twin-grid{height:calc(100vh - 62px - 70px)}
 .ts-card dd.res{color:var(--ink)}.ts-card dd.res b{color:#4fe06a}
 .ts-card .ghost{justify-self:start}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ---------------------------------------------------------------- 트윈 전체화면 · HMI 패널 */
+.stage{position:relative}
+.fs-btn{margin-left:auto}
+.stage.max{position:fixed;inset:0;z-index:95;border-radius:0;border:0;padding:12px 14px;background:var(--bg)}
+.stage.max .viewports{grid-template-rows:1.25fr 1fr}
+.stage.max[data-mode="3d"] .viewports,.stage.max[data-mode="2d"] .viewports{grid-template-rows:1fr}
+body.stage-max{overflow:hidden}
+body.stage-max .presenter{z-index:96}
+.vp-tag b{color:var(--accent);font-weight:700}
+.vp2d canvas{cursor:pointer}
+.hmi-pop{position:absolute;z-index:6;top:58px;left:16px;width:min(360px,calc(100% - 32px));max-height:calc(100% - 130px);display:flex;flex-direction:column;
+  background:rgba(12,19,27,.97);border:1px solid var(--line2);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden}
+.hmi-h{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.hmi-h b{font-size:16px}.hmi-h .hint-s{grid-row:2}
+.hmi-h .ghost{padding:4px 10px;grid-row:1/3;grid-column:2}
+.hmi-pop .recipe{overflow:auto;padding:12px 14px}
+.hmi-f{display:grid;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.hmi-f .hint-s{font-size:13px;color:var(--ink2)}
+.hmi-f .lv-ok{color:#4fe06a}.hmi-f .lv-warn{color:var(--warn)}.hmi-f .lv-ng{color:#ff8384}
+.handle.floating{position:absolute;z-index:5;right:16px;bottom:72px;width:min(380px,calc(100% - 32px));max-height:60%;overflow:auto;background:rgba(20,12,14,.96);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.handle.floating.ok{background:rgba(10,22,14,.96)}
