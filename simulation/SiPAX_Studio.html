@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiPAX 실습 스튜디오 · 실리콘 포토닉스 패키징</title>
+<meta name="description" content="실리콘 포토닉스 기본 개념부터 CPO 패키징 공정 디지털 트윈, 공정 조건 실험과 데이터 분석까지 한 곳에서 실습하는 교육용 웹 스튜디오">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="studio/studio.css">
+</head>
+<body>
+<!-- =============================================================== 상단 바 -->
+<header class="topbar">
+  <a class="logo" href="#learn" aria-label="SiPAX 실습 스튜디오 처음으로">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#00d4b8"/><stop offset="1" stop-color="#5aa8ff"/></linearGradient></defs>
+      <rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="url(#lg)" stroke-width="2.2"/><path d="M8 20 C13 20 13 12 18 12 S 22 16 25 16" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="16" r="2.2" fill="#5aa8ff"/></svg>
+    <span><b>Si<em>PAX</em></b> Studio</span>
+  </a>
+  <nav class="tabs" role="tablist" aria-label="스튜디오 단계">
+    <button role="tab" data-tab="learn" aria-selected="true"><i>01</i>기본 개념</button>
+    <button role="tab" data-tab="industry" aria-selected="false"><i>02</i>장비·산업 현황</button>
+    <button role="tab" data-tab="twin" aria-selected="false"><i>03</i>공정 디지털 트윈</button>
+    <button role="tab" data-tab="lab" aria-selected="false"><i>04</i>조건 실험·분석</button>
+  </nav>
+  <span class="sim-badge" title="모든 공정 수치는 중간 설계 보고서의 설계값을 기준점으로 맞춘 교육용 모델의 계산값입니다">교육용 시뮬레이션 계산값</span>
+</header>
+
+<main>
+<!-- =============================================================== 탭 1: 기본 개념 -->
+<section class="tab" id="tab-learn" role="tabpanel" aria-label="실리콘 포토닉스 기본 개념">
+  <div class="hero">
+    <canvas id="hero-cv" aria-hidden="true"></canvas>
+    <div class="hero-txt">
+      <p class="eyebrow">Silicon Photonics Assembly &amp; alignment eXperience</p>
+      <h1>빛으로 칩을 잇는<br><span class="grad">실리콘 포토닉스</span> 실습 스튜디오</h1>
+      <p class="lead">원리를 이해하고, 산업 현장을 살펴보고, 우리가 설계한 3모듈 패키징 장비 <b>SiPAX</b>의 디지털 트윈으로 직접 공정을 돌린 뒤, 조건을 바꿔 가며 데이터를 분석합니다.</p>
+      <div class="journey">
+        <a href="#learn-why"><b>01</b>개념<small>왜 빛인가 · 소자 · 결합</small></a>
+        <a href="#industry"><b>02</b>산업<small>CPO 제품 · 장비 · 시장</small></a>
+        <a href="#twin"><b>03</b>트윈<small>M1 → M2 → M3 공정</small></a>
+        <a href="#lab"><b>04</b>분석<small>민감도 · 공정 창 · 수율</small></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <article class="sec" id="learn-why">
+      <header><span class="kicker">1 · 배경</span><h2>왜 전기 대신 빛인가</h2>
+        <p>AI 클러스터는 수만 개의 GPU를 하나처럼 묶어야 합니다. 칩 사이를 오가는 데이터가 폭증하면서, 구리 배선은 속도를 올릴수록 손실과 전력이 커지는 벽에 부딪혔습니다.</p></header>
+      <div class="cards three">
+        <div class="card feat"><div class="ico">⚡</div><h3>구리 배선의 한계</h3><p>신호 주파수가 높아질수록 표피 효과와 유전 손실로 감쇠가 커집니다. 200 Gb/s급 레인에서는 수십 cm만 가도 신호 복원(리타이머·DSP)에 큰 전력이 듭니다.</p></div>
+        <div class="card feat"><div class="ico">🌈</div><h3>빛의 장점</h3><p>광섬유 손실은 약 0.2 dB/km 수준으로 거리에 거의 무관하고, 파장 다중화(WDM)로 한 가닥에 여러 채널을 실을 수 있습니다. 전자기 간섭도 없습니다.</p></div>
+        <div class="card feat"><div class="ico">🏭</div><h3>왜 '실리콘'인가</h3><p>CMOS 반도체 공장(300 mm 웨이퍼)에서 광소자를 대량으로 만들 수 있습니다. 실리콘은 1.1 µm보다 긴 파장(통신용 1310·1550 nm)에서 투명합니다.</p></div>
+      </div>
+    </article>
+
+    <article class="sec">
+      <header><span class="kicker">2 · 원리</span><h2>빛을 가두는 길, 광도파로</h2>
+        <p>실리콘(굴절률 약 3.48)을 실리카(약 1.44)로 감싸면 굴절률 차이가 커서 빛이 경계에서 <b>전반사</b>되며 갇힙니다. 이 덕분에 폭 0.5 µm 남짓의 아주 작은 도파로를 칩 위에 촘촘히 그릴 수 있습니다.</p></header>
+      <div class="split">
+        <div class="card">
+          <h3>전반사 실험</h3>
+          <svg id="tir-svg" viewBox="0 0 560 250" class="demo-svg" role="img" aria-label="광도파로 전반사 그림"></svg>
+          <div class="ctl-row">
+            <label>코어 재료
+              <select id="tir-core"><option value="3.48">실리콘 (n = 3.48)</option><option value="2.0">질화실리콘 SiN (n = 2.0)</option><option value="1.468">광섬유 코어 (n = 1.468)</option></select></label>
+            <label>입사각 (경계면 법선 기준) <output id="tir-ang-v">60°</output><input id="tir-ang" type="range" min="5" max="85" value="60"></label>
+          </div>
+        </div>
+        <div class="card info-list">
+          <h3>읽는 법</h3>
+          <dl id="tir-out"></dl>
+          <p class="note">임계각 θc = arcsin(n<sub>클래딩</sub> / n<sub>코어</sub>). 입사각이 θc보다 크면 빛은 빠져나가지 못하고 갇힙니다. 굴절률 차가 클수록 θc가 작아져 도파로를 급하게 꺾을 수 있고, 그만큼 칩이 작아집니다. 대신 모드가 아주 작아져서 <b>광섬유와 연결하기가 어려워집니다</b> — 이것이 패키징의 핵심 과제입니다.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="sec">
+      <header><span class="kicker">3 · 소자</span><h2>실리콘 포토닉스 칩을 이루는 부품</h2>
+        <p>전기 신호를 빛에 싣고(변조), 길을 따라 보내고(도파로·먹스), 다시 전기로 바꾸는(검출) 과정이 한 칩(PIC) 안에서 일어납니다. 각 카드를 누르면 SiPAX와의 연결이 보입니다.</p></header>
+      <div class="cards comp" id="comp-cards"></div>
+    </article>
+
+    <article class="sec">
+      <header><span class="kicker">4 · 패키징</span><h2>가장 어려운 1 µm: 광섬유 결합</h2>
+        <p>칩 단면의 빛(모드)과 광섬유 배열(FAU)의 빛이 겹치는 만큼만 전달됩니다. 두 모드를 같은 크기의 가우시안으로 보면 결합 효율은 <code>η = exp(−(d/w₀)²)</code>입니다. SiPAX 설계값 w₀ = 5.2 µm에서 <b>1 µm 어긋나면 0.16 dB</b>를 잃습니다. 아래 값을 바꿔 보세요.</p></header>
+      <div class="split">
+        <div class="card">
+          <h3>결합 손실 계산기 <small>m2_model.js · line_model.js와 같은 식</small></h3>
+          <canvas id="cpl-cv" width="560" height="200" aria-label="두 모드 겹침 그림"></canvas>
+          <div class="ctl-grid">
+            <label>횡방향 오차 d <output id="cpl-d-v"></output><input id="cpl-d" type="range" min="0" max="6" step="0.1" value="1"></label>
+            <label>모드 반경 w₀ <output id="cpl-w-v"></output><input id="cpl-w" type="range" min="1.5" max="8" step="0.1" value="5.2"></label>
+            <label>축방향 간격 z <output id="cpl-z-v"></output><input id="cpl-z" type="range" min="0" max="40" step="1" value="5"></label>
+            <label>각도 오차 θ <output id="cpl-t-v"></output><input id="cpl-t" type="range" min="0" max="2" step="0.05" value="0"></label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kpis small" id="cpl-kpi"></div>
+          <div id="cpl-chart" class="chart"></div>
+          <p class="note">곡선: 현재 w₀에서 횡방향 오차별 한 면 손실. 점선은 SiPAX 장비 기준(±1 µm). 루프백 측정(입력·출력 섬유가 같은 FAU)은 두 면 손실이 더해집니다.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="sec">
+      <header><span class="kicker">5 · 구조의 진화</span><h2>플러거블 → NPO → CPO</h2>
+        <p>광 엔진을 스위치·GPU 칩에 가까이 붙일수록 전기 배선이 짧아져 전력이 줄어듭니다. 그 대신 레이저 열, 수리성, 광섬유 부착이 패키지 안의 문제가 됩니다.</p></header>
+      <div class="card evo">
+        <div class="evo-tabs" role="group" aria-label="구조 선택"><button data-evo="0" aria-pressed="true">플러거블 트랜시버</button><button data-evo="1" aria-pressed="false">NPO (근접 패키지)</button><button data-evo="2" aria-pressed="false">CPO (공동 패키지)</button></div>
+        <svg id="evo-svg" viewBox="0 0 900 240" class="demo-svg" role="img" aria-label="광 연결 구조 비교"></svg>
+        <div id="evo-txt" class="evo-txt"></div>
+      </div>
+    </article>
+
+    <article class="sec">
+      <header><span class="kicker">6 · 공정</span><h2>CPO 패키징 공정과 SiPAX 3모듈</h2>
+        <p>SiPAX는 실제 CPO 조립 라인의 핵심 단계를 교육용 데스크톱 모듈 3대로 압축했습니다. 각 단계의 결과가 다음 단계의 조건이 됩니다.</p></header>
+      <ol class="flow-steps">
+        <li style="--c:var(--m1)"><b>M1 · 다이 배치·TCB 접합</b><span>ASIC·PIC를 인터포저에 놓고, 듀얼 비전으로 EIC를 PIC 위에 정렬한 뒤 펄스 히터로 열압착(TCB). 하이브리드 본딩은 원리만 다룹니다.</span><em>변수: 온도 · 하중 · 유지 시간 · 툴 평행도</em><a href="#twin" data-goto="M1">트윈에서 보기 →</a></li>
+        <li style="--c:var(--m2)"><b>M2 · FAU 능동 광정렬·UV 고정</b><span>비전으로 ±5 µm까지 맞춘 뒤 실제 광파워를 보며 스파이럴 → 넓은 탐색 → 미세 탐색 → 힐클라이밍. 최적점에서 UV(365 nm) 접착제로 고정합니다.</span><em>변수: 비전 오차 · 탐색 간격 · 접착제 · UV 선량</em><a href="#twin" data-goto="M2">트윈에서 보기 →</a></li>
+        <li style="--c:var(--m3)"><b>M3 · 검사·열 평가</b><span>두 프로브로 도통(A–B)·단락(A–C)을 확인하고, 25 → 40 ℃ 온도 단계에서 광파워 변화와 냉각 후 회복을 측정합니다.</span><em>변수: 최고 온도 · 열 사이클 수</em><a href="#twin" data-goto="M3">트윈에서 보기 →</a></li>
+      </ol>
+    </article>
+
+    <article class="sec">
+      <header><span class="kicker">7 · 확인</span><h2>개념 점검 퀴즈</h2><p>정답을 고르면 바로 해설이 나옵니다. 모두 맞히면 다음 단계로 넘어가 보세요.</p></header>
+      <div class="quiz" id="quiz"></div>
+    </article>
+  </div>
+</section>
+
+<!-- =============================================================== 탭 2: 장비·산업 현황 -->
+<section class="tab" id="tab-industry" role="tabpanel" aria-label="장비와 산업 현황" hidden>
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">2026년 12월 6일 기준 · 공개 자료 정리</p>
+      <h1>실리콘 포토닉스 · CPO, 지금 어디까지 왔나</h1>
+      <p class="lead">2025년부터 CPO 스위치가 실제 출하 단계에 들어섰고, 파운드리와 장비 회사가 광 엔진 양산 공정을 다투고 있습니다. 핵심 숫자와 제품, 공정별 장비, 그리고 SiPAX가 다루는 공정이 산업의 어디에 해당하는지 정리했습니다.</p>
+    </div>
+
+    <div class="kpis hero-kpis">
+      <div class="kpi"><span class="k-l">CPO 스위치 최대 용량 (출하)</span><b>102.4 <small>Tb/s</small></b><span class="k-s">Broadcom TH6-Davisson · 2025-10 출하</span></div>
+      <div class="kpi"><span class="k-l">광 인터커넥트 전력 감소</span><b>~70 <small>%</small></b><span class="k-s">Broadcom 발표 (플러거블 대비 광학부 전력)</span></div>
+      <div class="kpi"><span class="k-l">NVIDIA 발표 전력 효율</span><b>3.5 <small>×</small></b><span class="k-s">Spectrum-X / Quantum-X Photonics</span></div>
+      <div class="kpi"><span class="k-l">포토닉스 패키징 시장 2031</span><b>$14.4 <small>B</small></b><span class="k-s">Yole · 2025–2031 CAGR 21.5 %</span></div>
+    </div>
+
+    <article class="sec">
+      <header><span class="kicker">타임라인</span><h2>주요 이정표</h2></header>
+      <div class="timeline" id="timeline"></div>
+    </article>
+
+    <article class="sec">
+      <header><span class="kicker">제품</span><h2>대표 CPO 제품과 플랫폼</h2></header>
+      <div class="table-wrap"><table class="tbl" id="prod-tbl">
+        <thead><tr><th>회사</th><th>제품 · 플랫폼</th><th>규모</th><th>상태 (2026-12)</th><th>포인트</th></tr></thead><tbody></tbody></table></div>
+    </article>
+
+    <article class="sec">
+      <header><span class="kicker">장비</span><h2>공정 단계별 장비와 SiPAX 모듈</h2>
+        <p>실제 CPO 라인의 장비를 공정 단계로 나누면 SiPAX의 세 모듈과 그대로 대응합니다. 장비 사양은 각 회사 발표 기준입니다.</p></header>
+      <div class="cards three eq" id="equip"></div>
+    </article>
+
+    <article class="sec">
+      <header><span class="kicker">과제</span><h2>산업이 풀고 있는 문제 → SiPAX에서 확인하는 방법</h2></header>
+      <div class="table-wrap"><table class="tbl" id="chal-tbl">
+        <thead><tr><th>산업 과제</th><th>왜 어려운가</th><th>SiPAX 트윈에서 실습</th></tr></thead><tbody></tbody></table></div>
+    </article>
+
+    <article class="sec">
+      <header><span class="kicker">한국</span><h2>국내 동향</h2></header>
+      <div class="cards two" id="korea"></div>
+    </article>
+
+    <article class="sec sources">
+      <header><span class="kicker">출처</span><h2>참고 자료</h2><p>수치는 각 회사·기관의 공개 발표이며, 제품 상태는 시점에 따라 바뀔 수 있습니다.</p></header>
+      <ol id="src-list"></ol>
+    </article>
+  </div>
+</section>
+
+<!-- =============================================================== 탭 3: 공정 디지털 트윈 -->
+<section class="tab" id="tab-twin" role="tabpanel" aria-label="공정 디지털 트윈" hidden>
+  <div class="twin-grid">
+    <aside class="panel side" id="twin-side">
+      <div class="panel-h"><h2>레시피</h2><span class="hint-s">공정 중에는 잠김</span></div>
+      <div class="recipe" data-recipe="twin"></div>
+    </aside>
+
+    <div class="stage-col">
+      <div class="panel mission" id="mission">
+        <div class="m-l"><span class="kicker" id="m-kicker">자유 생산</span><p id="m-text"></p></div>
+        <div class="m-r"><select id="stage" aria-label="미션 선택"></select>
+          <div class="score"><span>점수 <b id="h-score">0</b></span><span>양품 <b id="h-good">0</b>/<b id="h-goal">3</b></span><span>불량 <b id="h-bad">0</b></span></div></div>
+      </div>
+
+      <div class="panel stage" id="stage-box" data-mode="both">
+        <div class="stage-bar">
+          <div class="seg-ctl" role="group" aria-label="화면 구성">
+            <button data-mode="both" aria-pressed="true">통합 보기</button><button data-mode="3d" aria-pressed="false">3D 장비</button><button data-mode="2d" aria-pressed="false">2D 라인</button>
+          </div>
+          <div class="seg-ctl" role="group" aria-label="3D 시점">
+            <button data-cam="all">전체</button><button data-cam="M1">M1</button><button data-cam="M2">M2</button><button data-cam="M3">M3</button>
+          </div>
+          <button class="ghost" id="m2detail" title="3D 장면 안에서 M2 정렬 알고리즘을 측정 단위로 재생합니다">M2 정렬 상세</button>
+          <label class="tgl"><input type="checkbox" id="follow" checked>공정 따라 3D 자동 시점</label>
+        </div>
+        <div class="viewports">
+          <div class="vp vp3d"><iframe id="twin3d" title="SiPAX 3D 장비 디지털 트윈" loading="lazy"></iframe>
+            <div class="vp-tag">3D 장비 · 드래그 회전 · 부품 클릭</div><div class="vp-load" id="vp-load">3D 장비 모델 불러오는 중…</div></div>
+          <div class="vp vp2d"><canvas id="game-cv" aria-label="공정 라인 시뮬레이션"></canvas><div class="vp-tag">2D 라인 · 불량 발생 시점 표시</div></div>
+        </div>
+        <div class="run-bar">
+          <button class="primary" id="run">▶ 공정 시작</button>
+          <div class="seg-ctl" role="group" aria-label="재생 속도"><button data-sp="0.5">0.5×</button><button data-sp="1" aria-pressed="true">1×</button><button data-sp="2">2×</button><button data-sp="4">4×</button></div>
+          <button class="ghost" id="g-skip">결과로 건너뛰기</button>
+          <div class="progress"><i id="g-prog"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel side right">
+      <div class="panel-h"><h2>공정 진행</h2><span class="hint-s" id="t-clock">대기</span></div>
+      <ol class="stepper" id="stepper">
+        <li data-st="PB"><i></i><b>패스박스</b><span>투입·환경 회복</span></li>
+        <li data-st="M1"><i></i><b>M1 · TCB 접합</b><span id="st-M1">-</span></li>
+        <li data-st="M2"><i></i><b>M2 · 광정렬·UV</b><span id="st-M2">-</span></li>
+        <li data-st="M3"><i></i><b>M3 · 검사·열평가</b><span id="st-M3">-</span></li>
+        <li data-st="OUT"><i></i><b>판정·출하</b><span id="st-OUT">-</span></li>
+      </ol>
+      <div class="panel-h"><h2>실시간 로그</h2></div>
+      <div id="glog" class="log"><div>레시피를 정하고 ▶ 공정 시작을 누르세요.</div></div>
+      <div id="handle" class="handle" hidden></div>
+    </aside>
+  </div>
+</section>
+
+<!-- =============================================================== 탭 4: 조건 실험·분석 -->
+<section class="tab" id="tab-lab" role="tabpanel" aria-label="공정 조건 실험과 데이터 분석" hidden>
+  <div class="lab-grid">
+    <aside class="panel side">
+      <div class="panel-h"><h2>실험 조건</h2><span class="hint-s">바꾸면 즉시 재계산</span></div>
+      <div class="recipe" data-recipe="lab"></div>
+      <button class="primary wide" id="rec-save">＋ 이 조건을 실험 기록에 저장</button>
+    </aside>
+
+    <div class="lab-main">
+      <nav class="subtabs" role="tablist" aria-label="분석 종류">
+        <button data-sub="run" aria-selected="true"><i>A</i>단일 실행 결과</button>
+        <button data-sub="sweep" aria-selected="false"><i>B</i>민감도 · 1변수</button>
+        <button data-sub="window" aria-selected="false"><i>C</i>공정 창 · 2변수</button>
+        <button data-sub="mc" aria-selected="false"><i>D</i>수율 · 몬테카를로</button>
+        <button data-sub="log" aria-selected="false"><i>E</i>실험 기록·비교 <span class="cnt" id="rec-cnt">0</span></button>
+      </nav>
+
+      <!-- A. 단일 실행 -->
+      <div class="sub" id="sub-run">
+        <div class="verdict" id="verdict"><div class="v-big" id="v-big">-</div><div class="v-sub" id="v-sub"></div></div>
+        <div class="kpis" id="kpi-tiles"></div>
+        <div class="panel"><div class="panel-h"><h2>공정 흐름과 모듈 간 영향</h2><span class="hint-s">빨간 화살표 = 다음 공정을 망친 원인</span></div>
+          <div class="flow" id="flow"></div></div>
+        <div class="panel"><div class="panel-h"><h2>불량 판정과 이유</h2></div><div id="findings" class="findings"></div></div>
+        <div class="charts four">
+          <div class="panel"><div class="panel-h"><h2>M1 툴 온도 프로파일</h2><span class="hint-s">℃</span></div><div class="chart" id="c-m1t"></div></div>
+          <div class="panel"><div class="panel-h"><h2>M1 본딩 하중 프로파일</h2><span class="hint-s">N</span></div><div class="chart" id="c-m1f"></div></div>
+          <div class="panel"><div class="panel-h"><h2>M2 정렬 중 파워미터 판독값</h2><span class="hint-s">dBm · 측정 순서</span></div><div class="chart" id="c-m2"></div></div>
+          <div class="panel"><div class="panel-h"><h2>M3 온도별 광파워</h2><span class="hint-s">dBm</span></div><div class="chart" id="c-m3"></div></div>
+        </div>
+      </div>
+
+      <!-- B. 민감도 -->
+      <div class="sub" id="sub-sweep" hidden>
+        <div class="panel tool-row">
+          <label>바꿔 볼 변수 <select id="sw-key"></select></label>
+          <label>구간 수 <select id="sw-n"><option>7</option><option selected>11</option><option>15</option></select></label>
+          <label>구간당 시편 <select id="sw-s"><option>4</option><option selected>8</option><option>16</option></select></label>
+          <button class="primary" id="sw-run">민감도 분석 실행</button>
+        </div>
+        <p class="insight" id="sw-ins"></p>
+        <div class="charts two">
+          <div class="panel"><div class="panel-h"><h2>합격률</h2><span class="hint-s">%</span></div><div class="chart" id="c-sw-pass"></div></div>
+          <div class="panel"><div class="panel-h"><h2>광 손실 지표</h2><span class="hint-s">dB · 시편 평균</span></div><div class="chart" id="c-sw-db"></div></div>
+          <div class="panel"><div class="panel-h"><h2>M2 최종 위치 오차</h2><span class="hint-s">µm · 시편 평균</span></div><div class="chart" id="c-sw-err"></div></div>
+          <div class="panel"><div class="panel-h"><h2>읽는 법</h2></div><div class="explain" id="sw-explain"></div></div>
+        </div>
+      </div>
+
+      <!-- C. 공정 창 -->
+      <div class="sub" id="sub-window" hidden>
+        <div class="panel tool-row">
+          <label>가로축 <select id="pw-x"></select></label>
+          <label>세로축 <select id="pw-y"></select></label>
+          <label>표시 지표 <select id="pw-m"><option value="pass">합격률 (%)</option><option value="il">M2 광 손실 (dB)</option><option value="err">M2 최종 위치 오차 (µm)</option><option value="recov">M3 회복 안 되는 손실 (dB)</option></select></label>
+          <label>해상도 <select id="pw-n"><option value="9">9 × 9</option><option value="13" selected>13 × 13</option><option value="17">17 × 17</option></select></label>
+          <button class="primary" id="pw-run">공정 창 계산</button>
+        </div>
+        <p class="insight" id="pw-ins"></p>
+        <div class="panel"><div class="panel-h"><h2 id="pw-title">공정 창</h2><span class="hint-s">칸을 누르면 그 조건이 레시피에 적용됩니다</span></div>
+          <div class="chart" id="c-pw"></div><div class="ramp" id="pw-ramp"></div></div>
+      </div>
+
+      <!-- D. 몬테카를로 -->
+      <div class="sub" id="sub-mc" hidden>
+        <div class="panel tool-row">
+          <label>시편 수 <select id="mc-n"><option>30</option><option selected>100</option><option>200</option></select></label>
+          <button class="primary" id="mc-run">수율 시뮬레이션 실행</button>
+          <span class="hint-s">같은 레시피로 시편 번호(비전 초기 오차·잡음)만 바꿔 반복합니다.</span>
+        </div>
+        <div class="kpis" id="mc-kpi"></div>
+        <div class="charts two">
+          <div class="panel"><div class="panel-h"><h2>M2 최종 위치 오차 분포</h2><span class="hint-s">µm · 기준 ±1 µm</span></div><div class="chart" id="c-mc-err"></div></div>
+          <div class="panel"><div class="panel-h"><h2>M2 광 결합 손실 분포</h2><span class="hint-s">dB · 기준 1.5 dB</span></div><div class="chart" id="c-mc-il"></div></div>
+          <div class="panel"><div class="panel-h"><h2>불량 유형 파레토</h2><span class="hint-s">건수</span></div><div class="chart" id="c-mc-par"></div></div>
+          <div class="panel"><div class="panel-h"><h2>근본 원인 공정</h2><span class="hint-s">불량 시편 수</span></div><div class="chart" id="c-mc-root"></div></div>
+        </div>
+      </div>
+
+      <!-- E. 실험 기록 -->
+      <div class="sub" id="sub-log" hidden>
+        <div class="panel tool-row">
+          <span class="hint-s">왼쪽 ‘저장’ 또는 디지털 트윈에서 공정을 끝낼 때마다 기록됩니다. 행을 누르면 그 조건을 다시 불러옵니다.</span>
+          <button class="ghost" id="rec-csv">CSV 내보내기</button><button class="ghost" id="rec-clear">기록 지우기</button>
+        </div>
+        <div class="panel"><div class="panel-h"><h2>실험별 광 결합 손실</h2><span class="hint-s">dB · 초록 점 = 양품, 빨강 점 = 불량 (표에 판정 표시)</span></div><div class="chart" id="c-rec"></div></div>
+        <div class="table-wrap"><table class="tbl" id="rec-tbl"><thead><tr><th>#</th><th>시각</th><th>출처</th><th>바꾼 조건 (기본값 대비)</th><th>판정</th><th>근본 원인</th><th>광 손실 dB</th><th>위치 오차 µm</th><th>회복 손실 dB</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <span>SiPAX · Silicon Photonics Assembly &amp; alignment eXperience — 강준원 · 이연서 · 첨단패키징기술 PBL</span>
+  <span>공정 수치는 중간 설계 보고서 설계값을 기준점으로 맞춘 교육용 1차 모델의 계산값이며 실측이 아닙니다.</span>
+</footer>
+
+<script src="m2_model.js"></script>
+<script src="line_model.js"></script>
+<script src="line_game.js"></script>
+<script src="studio/charts.js"></script>
+<script src="studio/content.js"></script>
+<script src="studio/studio.js"></script>
+</body>
+</html>

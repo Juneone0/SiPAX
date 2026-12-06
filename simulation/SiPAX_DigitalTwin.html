@@ -2522,7 +2522,7 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
 
   // ================================================================ 고급 시각 효과 (FX)
   const FX = { on: true, cine: true, cineUser: false, dof: 0, uv: 0 };
-  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches || /[?&]embed\b/.test(location.search);   // 스튜디오 임베드는 다크
 
   // ---- 스튜디오 배경 (화면 공간 그라디언트)
   scene.background = canvasTex('bg', 16, 512, (c, w, h) => {
@@ -2906,5 +2906,46 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
     }
     tickDemo(); tickTwin(); controls.update(); fxRender(); placeTags();
   });
+})();
+</script><script>
+/* ---- 실습 스튜디오 임베드 모드 (SiPAX_Studio.html 안의 iframe에서 ?embed 로 열림) ----
+ * 스튜디오가 postMessage({sipax:1, cmd, ...})로 3D 장면을 조종한다.
+ *   cmd: 'run' {key: PB|M1|M2|M3|ALL} · 'view' {name} · 'stop' · 'flag' {mod, level: ng|warn|ok} · 'clear' · 'm2twin' · 'xray' {on}
+ * 단독으로 열면 이 블록은 아무것도 하지 않는다. */
+(function () {
+  if (!/[?&]embed\b/.test(location.search)) return;
+  document.documentElement.classList.add('embed');
+  const st = document.createElement('style');
+  st.textContent = `html.embed .brand,html.embed .panel.left,html.embed .panel.ops,html.embed .views,html.embed .hint{display:none!important}
+  html.embed{--bg:#0d141c;--panel:#16202b;--ink:#e8eef3;--muted:#93a3b1;--line:#2a3a49;color-scheme:dark}
+  html.embed #view{background:radial-gradient(120% 90% at 55% 35%,#1a2836,#0b1118)}
+  html.embed #hud{top:12px;min-width:260px;background:rgba(18,28,38,.86);backdrop-filter:blur(6px)}
+  html.embed .tag{background:rgba(18,28,38,.85);color:#e8eef3;border-color:#2a3a49}
+  html.embed .tag.ng{background:#dc3c3d;border-color:#dc3c3d;color:#fff}
+  html.embed .tag.warn{background:#fbb315;border-color:#fbb315;color:#1a1300}
+  html.embed .tag.ok{background:#0aac23;border-color:#0aac23;color:#fff}
+  html.embed #info{bottom:16px;right:16px}
+  html.embed #twin{top:12px;bottom:12px;right:12px}`;
+  document.head.appendChild(st);
+  const NAMES = { PB: '패스박스', M1: 'Module 1', M2: 'Module 2', M3: 'Module 3' };
+  const ORDER = ['PB', 'M1', 'M2', 'M3'];
+  const tagOf = mod => [...document.querySelectorAll('#view .tag')][ORDER.indexOf(mod)];
+  function flag(mod, level) {
+    const el = tagOf(mod); if (!el) return;
+    el.classList.remove('ng', 'warn', 'ok'); if (level) el.classList.add(level);
+    el.textContent = NAMES[mod] + (level === 'ng' ? ' ⚠ 불량' : level === 'warn' ? ' △ 주의' : level === 'ok' ? ' ✓' : '');
+  }
+  const click = sel => { const b = document.querySelector(sel); if (b) b.click(); };
+  window.addEventListener('message', e => {
+    const m = e.data; if (!m || !m.sipax) return;
+    if (m.cmd === 'run') click(`[data-run="${m.key}"]`);
+    else if (m.cmd === 'view') click(`[data-view="${m.name}"]`);
+    else if (m.cmd === 'stop') click('#stop');
+    else if (m.cmd === 'flag') flag(m.mod, m.level);
+    else if (m.cmd === 'clear') ORDER.forEach(k => flag(k, null));
+    else if (m.cmd === 'm2twin') click('[data-twin]');
+    else if (m.cmd === 'xray') { const x = document.getElementById('xray'); if (x && x.checked !== !!m.on) x.click(); }
+  });
+  if (parent !== window) parent.postMessage({ sipax: 1, cmd: 'ready' }, '*');
 })();
 </script></body></html>
