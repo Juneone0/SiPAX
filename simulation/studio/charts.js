@@ -139,18 +139,19 @@
   /** bars: [{label, value, color, tip}] */
   function bars(host, o) {
     const n = o.bars.length;
-    const y0 = o.yDomain ? o.yDomain[0] : Math.min(0, ...o.bars.map(b => b.value));
-    const y1 = o.yDomain ? o.yDomain[1] : Math.max(...o.bars.map(b => b.value)) * 1.12 || 1;
+    const vmin = Math.min(0, ...o.bars.map(b => b.value)), vmax = Math.max(0, ...o.bars.map(b => b.value));
+    const y0 = o.yDomain ? o.yDomain[0] : vmin < 0 ? vmin * 1.15 : 0;
+    const y1 = o.yDomain ? o.yDomain[1] : vmax * 1.12 || (vmin < 0 ? Math.abs(vmin) * 0.1 : 1);
     Object.assign(o, { y0, y1, xType: 'band' });
     const f = frame(host, o);
     const bw = (f.W - f.P.l - f.P.r) / n, gap = Math.max(2, bw * (o.gap || 0.28));
     refLines(f, o);
     o.bars.forEach((b, i) => {
-      const x = f.P.l + i * bw + gap / 2, w = bw - gap, yTop = f.ys(Math.max(b.value, 0)), yb = f.ys(0);
-      const h = Math.max(0, yb - yTop), rr = Math.min(4, w / 2, h);
-      const d = `M${x},${yb} V${yTop + rr} Q${x},${yTop} ${x + rr},${yTop} H${x + w - rr} Q${x + w},${yTop} ${x + w},${yTop + rr} V${yb} Z`;
+      const x = f.P.l + i * bw + gap / 2, w = bw - gap, neg = b.value < 0, yb = f.ys(0), yTop = f.ys(b.value);
+      const h = Math.abs(yb - yTop), rr = Math.min(4, w / 2, h), s = neg ? -1 : 1;   // 데이터 끝(0에서 먼 쪽)만 둥글게
+      const d = `M${x},${yb} V${yTop + s * rr} Q${x},${yTop} ${x + rr},${yTop} H${x + w - rr} Q${x + w},${yTop} ${x + w},${yTop + s * rr} V${yb} Z`;
       const p = el('path', { d, fill: b.color || 'var(--s1)', class: 'bar' + (b.cls ? ' ' + b.cls : '') }, f.g);
-      if (o.showValues) el('text', { x: x + w / 2, y: yTop - 5, class: 'vlabel', 'text-anchor': 'middle' }, f.g).textContent = b.valueLabel || fmt(b.value);
+      if (o.showValues) el('text', { x: x + w / 2, y: neg ? yTop + 14 : yTop - 5, class: 'vlabel', 'text-anchor': 'middle' }, f.g).textContent = b.valueLabel || fmt(b.value);
       const every = Math.ceil(n / (o.maxLabels || 12));
       if (i % every === 0) el('text', { x: x + w / 2, y: f.H - f.P.b + 16, class: 'tick', 'text-anchor': 'middle' }, f.g).textContent = b.label;
       const hit = el('rect', { x: f.P.l + i * bw, y: f.P.t, width: bw, height: f.H - f.P.t - f.P.b, fill: 'transparent' }, f.g);

@@ -274,7 +274,7 @@
       c.fillStyle = lamp; c.beginPath(); c.arc(st.x + st.w - 18, TOP + 15, 6, 0, 7); c.fill();
       if (k === 'PB') {
         c.strokeStyle = '#D9953F'; c.lineWidth = 3; rr(c, st.x + 22, TOP + 50, st.w - 44, 150, 6); c.stroke();
-        c.fillStyle = mut; c.font = '12px sans-serif'; c.fillText('이중문 인터록', st.x + 34, TOP + 220);
+        c.fillStyle = mut; c.font = '14px sans-serif'; c.fillText('이중문 인터록', st.x + 34, TOP + 220);
       }
     }
 
@@ -361,7 +361,7 @@
       const c = this.ctx, x0 = ST.M2.x;
       // 광원·파워미터
       c.fillStyle = '#2E6FB5'; rr(c, x0 + 20, TOP + 44, 70, 28, 5); c.fill();
-      c.fillStyle = '#fff'; c.font = '11px sans-serif'; c.fillText('광원', x0 + 42, TOP + 62);
+      c.fillStyle = '#fff'; c.font = '13px sans-serif'; c.fillText('광원', x0 + 42, TOP + 62);
       const P = this.m2P();
       this.gauge(x0 + 210, TOP + 44, '파워미터', `${P <= -59 ? '—' : P.toFixed(1)} dBm`, P < -10 && this.past('align', 0.98) ? '#E0524A' : null, 96);
       // 파워 막대
@@ -375,7 +375,7 @@
         const a = 0.25 + 0.2 * Math.sin(this.t * 20);
         c.fillStyle = `rgba(150,90,255,${a})`;
         c.beginPath(); c.moveTo(ux - 12, TOP + 130); c.lineTo(ux + 12, TOP + 130); c.lineTo(ux + 46, CONV - 6); c.lineTo(ux - 46, CONV - 6); c.closePath(); c.fill();
-        c.fillStyle = '#B794F6'; c.font = '700 12px sans-serif'; c.fillText(`UV ${this.r.params.uvIntensity} mW/cm²`, ux + 20, TOP + 124);
+        c.fillStyle = '#B794F6'; c.font = '700 14px sans-serif'; c.fillText(`UV ${this.r.params.uvIntensity} mW/cm²`, ux + 20, TOP + 124);
       }
       // 그리퍼 암
       if (this.u('align') >= 0 && !this.past('release', 0.6)) {
@@ -409,20 +409,20 @@
     gauge(x, y, label, val, col, w = 96) {
       const c = this.ctx;
       c.fillStyle = this.dark ? '#11181D' : '#1E2A33'; rr(c, x, y, w, 36, 6); c.fill();
-      c.fillStyle = '#9AA7B0'; c.font = '10px sans-serif'; c.fillText(label, x + 7, y + 13);
+      c.fillStyle = '#9AA7B0'; c.font = '12.5px sans-serif'; c.fillText(label, x + 7, y + 13);
       c.fillStyle = col || '#4CFFB0'; c.font = '700 14px ui-monospace, monospace'; c.fillText(val, x + 7, y + 30);
     }
 
     drawInset(panel, line, ink, mut) {
       const c = this.ctx, x = 860, y = 8, w = 330, h = 134;
       c.fillStyle = panel; c.strokeStyle = line; c.lineWidth = 1.5; rr(c, x, y, w, h, 12); c.fill(); c.stroke();
-      c.fillStyle = mut; c.font = '700 12px Pretendard, "Malgun Gothic", sans-serif'; c.fillText('확대 단면 뷰 · 시편 상태', x + 12, y + 20);
+      c.fillStyle = mut; c.font = '700 14px Pretendard, "Malgun Gothic", sans-serif'; c.fillText('확대 단면 뷰 · 시편 상태', x + 12, y + 20);
       if (!this.r) { c.fillText('공정을 시작하면 시편 단면이 보입니다', x + 12, y + 96); return; }
       c.save(); c.beginPath(); c.rect(x + 2, y + 26, w - 4, h - 30); c.clip();
       this.drawCarrier(x + w / 2 + 40, y + h - 20, 2.7, true);
       c.restore();
       // 라벨
-      c.font = '11px sans-serif'; c.fillStyle = mut;
+      c.font = '13px sans-serif'; c.fillStyle = mut;
       const tags = [];
       const r = this.r;
       if (r.m1.warp > 4 && this.past('cool', 0.8)) tags.push(['PIC 휨 ' + r.m1.warp.toFixed(1) + ' µm', '#E0524A']);
@@ -433,15 +433,15 @@
       if (this.past('uv', 0.9) && r.m2.cureDeg < 0.8) tags.push(['접착제 미경화', '#D9953F']);
       if (this.past('release', 0.8) && r.m2.finalErr > 1) tags.push(['FAU 위치 이탈', '#E0524A']);
       if (!r.m3.skipped && this.past('therm', 0.9) && r.m3.creepTotal > 0.5) tags.push(['FAU 처짐 ' + r.m3.creepTotal.toFixed(1) + ' µm', '#E0524A']);
-      tags.forEach((tg, i) => { c.fillStyle = tg[1]; c.font = '700 11px sans-serif'; c.fillText('● ' + tg[0], x + 12, y + 40 + i * 15); });
-      c.fillStyle = mut; c.font = '10px sans-serif';
+      tags.forEach((tg, i) => { c.fillStyle = tg[1]; c.font = '700 13px sans-serif'; c.fillText('● ' + tg[0], x + 12, y + 40 + i * 15); });
+      c.fillStyle = mut; c.font = '12.5px sans-serif';
       c.fillText('파랑 PIC · 보라 EIC · 회색 ASIC · 하늘 FAU · 노랑 접착제', x + 12, y + h - 6);
     }
 
     drawAlert(e, x, y) {
       const c = this.ctx, ng = e.level === 'ng';
       const txt1 = `${ng ? '불량' : '주의'} · ${e.title}`, txt2 = e.short;
-      c.font = '700 13px Pretendard, "Malgun Gothic", sans-serif';
+      c.font = '700 15px Pretendard, "Malgun Gothic", sans-serif';
       const w = Math.max(c.measureText(txt1).width, c.measureText(txt2).width + 4) + 26;
       const bx = Math.min(Math.max(x - w / 2, 6), W - w - 6), by = y - 48;
       const pulse = this.done ? 0 : Math.max(0, 1 - (this.t - e.t) * 2);
@@ -449,7 +449,7 @@
       rr(c, bx - pulse * 4, by - pulse * 4, w + pulse * 8, 44 + pulse * 8, 10); c.fill();
       c.beginPath(); c.moveTo(x - 8, by + 44); c.lineTo(x + 8, by + 44); c.lineTo(x, by + 56); c.closePath(); c.fill();
       c.fillStyle = '#fff'; c.fillText('⚠ ' + txt1, bx + 10, by + 18);
-      c.font = '12px Pretendard, "Malgun Gothic", sans-serif'; c.fillText(txt2, bx + 10, by + 36);
+      c.font = '14px Pretendard, "Malgun Gothic", sans-serif'; c.fillText(txt2, bx + 10, by + 36);
     }
 
     drawOperator(ink, panel, line) {
@@ -493,7 +493,7 @@
         c.beginPath(); c.moveTo(Math.min(bx + 14, x + 14), by + 34); c.lineTo(x + 8, by + 48); c.lineTo(Math.min(bx + 30, x + 30), by + 34); c.fill();
         c.fillStyle = ink; c.fillText(this.say.text, bx + 12, by + 22);
       }
-      c.fillStyle = this.dark ? '#9AA7B0' : '#5E6B75'; c.font = '11px sans-serif'; c.fillText('오퍼레이터', x - 26, y + 58);
+      c.fillStyle = this.dark ? '#9AA7B0' : '#5E6B75'; c.font = '13px sans-serif'; c.fillText('오퍼레이터', x - 26, y + 58);
     }
   }
 

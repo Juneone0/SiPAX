@@ -18,6 +18,19 @@ for (const [name, e] of Object.entries(expect)) {
   if (!ok) bad++;
   console.log(`${ok ? 'OK  ' : 'FAIL'} ${name} → ${r.verdict.pass ? '양품' : '불량'} root=${r.verdict.rootCause} [${titles.join(', ')}]`);
 }
+// 추가 검사: 새 프리셋 · 공정 산포 · 물성 기반 휨
+const chk = (ok, msg) => { if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${msg}`); };
+const org = L.runLine(L.PRESETS['유기 기판 (CTE 16) → 휨 → M2 실패']);
+chk(!org.verdict.pass && org.verdict.rootCause === 'M1', `유기 기판 프리셋 → 불량 root=${org.verdict.rootCause} (휨 ${org.m1.warp.toFixed(1)} µm)`);
+const gr = L.runLine(L.PRESETS['GR-468식 열 사이클 (−40↔85 ℃ × 500회)']);
+chk(!gr.verdict.pass && Number.isFinite(gr.m3.recovLoss), `GR-468식 프리셋 → 불량, 회복 손실 유한 (${gr.m3.recovLoss.toFixed(2)} dB)`);
+const k = L.bimetalCurvPerK(0, 10, 100, 100, 0.4, 0.4), kRef = 3 * 10e-6 / (2 * 0.8);
+chk(Math.abs(k - kRef) / kRef < 1e-9, 'Timoshenko 같은 층 특수해 κ = 3Δα/(2h) 일치');
+chk(L.warpPerK(16) > 2 * L.warpPerK(3.46), '유기 기판 휨 > 유리 인터포저 휨 × 2');
+const a = L.runLine({ seed: 3, procNoise: true }), b = L.runLine({ seed: 3, procNoise: true });
+chk(a.params.bondTemp === b.params.bondTemp && a.params.bondTemp !== L.DEFAULTS.bondTemp, `공정 산포: 같은 seed는 재현, 값은 흔들림 (${a.params.bondTemp.toFixed(2)} ℃)`);
+let pn = 0; for (let s = 1; s <= 100; s++) if (L.runLine({ seed: s, procNoise: true }).verdict.pass) pn++;
+console.log(`기본 레시피 + 공정 산포 100개 시편 합격률 ${pn}%`);
 let pass = 0; for (let s = 1; s <= 50; s++) if (L.runLine({ seed: s }).verdict.pass) pass++;
 console.log(`기본 레시피 50개 시편 합격률 ${pass * 2}%`);
 process.exit(bad ? 1 : 0);
