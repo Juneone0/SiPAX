@@ -2369,6 +2369,38 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
   }
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
 
+  // ---------------- 스튜디오 임베드: 모듈별 HMI 터치 모니터 (누르면 스튜디오가 그 모듈의 공정 변수 패널을 연다)
+  const HMI = {};
+  const HMI_COL = { M1: '#1fc2ae', M2: '#4b98f0', M3: '#a08cf2', ALL: '#2fd3c0' };
+  function drawHmi(mod, lines, level) {
+    const h = HMI[mod]; if (!h) return;
+    const c = h.cv.getContext('2d'), W = h.cv.width, H = h.cv.height;
+    c.fillStyle = '#0a1520'; c.fillRect(0, 0, W, H);
+    c.fillStyle = HMI_COL[mod]; c.fillRect(0, 0, W, 64);
+    c.fillStyle = '#04121a'; c.font = '800 36px Pretendard, "Malgun Gothic", sans-serif'; c.textBaseline = 'middle';
+    c.fillText(`${mod} 공정 변수`, 22, 33);
+    if (level) { c.fillStyle = level === 'ng' ? '#dc3c3d' : level === 'warn' ? '#fbb315' : '#0aac23'; c.beginPath(); c.arc(W - 36, 32, 15, 0, 7); c.fill(); }
+    c.fillStyle = '#e8eef3'; c.font = '600 30px Pretendard, "Malgun Gothic", sans-serif';
+    (lines || []).slice(0, 4).forEach((t, i) => c.fillText(t, 22, 108 + i * 46));
+    c.fillStyle = '#2fd3c0'; c.font = '700 26px Pretendard, "Malgun Gothic", sans-serif'; c.fillText('▶ 화면을 누르면 설정', 22, H - 30);
+    h.tex.needsUpdate = true;
+  }
+  if (/[?&]embed\b/.test(location.search)) {
+    [['M1', 890], ['M2', 1490], ['M3', 2090]].forEach(([mod, x]) => {
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 340;
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const face = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), body = mat('black');
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(230 * S, 14 * S, 152 * S), [body, body, body, face, body, body]);
+      mesh.position.set(x * S, -380 * S, 815 * S); mesh.rotation.x = -0.28;
+      mesh.userData.part = { mod, name: `${mod} HMI 터치 모니터`, kind: 'box', geo: [x, -380, 815, 230, 14, 152], color: 'black', mat: '터치 LCD · 누르면 공정 변수 설정', hmi: mod };
+      groups[mod].add(mesh); pickables.push(mesh);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(22 * S, 90 * S, 22 * S), body); arm.position.set(x * S, -335 * S, 760 * S); groups[mod].add(arm);
+      const post = new THREE.Mesh(new THREE.BoxGeometry(22 * S, 22 * S, 70 * S), body); post.position.set(x * S, -295 * S, 735 * S); groups[mod].add(post);
+      HMI[mod] = { cv, tex, mesh }; drawHmi(mod, ['레시피를 바꾸려면', '이 화면을 누르세요']);
+    });
+  }
+  window.__sipaxHmi = { draw: drawHmi };
+
   // ---------------- picking
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let down = null;
   renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
@@ -2379,6 +2411,10 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
     ray.setFromCamera(mouse, camera);
     const hit = ray.intersectObjects(pickables.filter(o => o.visible && o.parent.visible && !(o.material.transparent && !state.xray && false)), false)
       .find(h => !h.object.material.transparent) || null;
+    const hp = hit && hit.object.userData.part;
+    if (hp && (hp.hmi || hp.name === 'HMI 모니터') && parent !== window) {   // 임베드: HMI를 누르면 스튜디오에 알림
+      parent.postMessage({ sipax: 1, cmd: 'hmi', mod: hp.hmi || 'ALL' }, '*'); return;
+    }
     select(hit ? hit.object : null);
   });
   const info = $('#info');
@@ -2400,6 +2436,7 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
   // ---------------- module labels
   const LBL = [['PB', [0.2, -0.25, 0.6]], ['M1', [0.7, -0.3, 0.82]], ['M2', [1.3, -0.3, 0.82]], ['M3', [1.9, -0.3, 0.82]]];
   const tags = LBL.map(([k]) => { const el = document.createElement('div'); el.className = 'tag'; el.textContent = { PB: '패스박스', M1: 'Module 1', M2: 'Module 2', M3: 'Module 3' }[k]; wrap.appendChild(el); return el; });
+  if (HMI.M1) LBL.forEach(l => { if (l[0] !== 'PB') l[1][0] -= 0.13; });   // 임베드: HMI 모니터와 겹치지 않게 이름표를 왼쪽으로
   function placeTags() {
     const r = renderer.domElement.getBoundingClientRect();
     LBL.forEach(([k, p], i) => {
@@ -2913,6 +2950,8 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
 /* ---- 실습 스튜디오 임베드 모드 (SiPAX_Studio.html 안의 iframe에서 ?embed 로 열림) ----
  * 스튜디오가 postMessage({sipax:1, cmd, ...})로 3D 장면을 조종한다.
  *   cmd: 'run' {key: PB|M1|M2|M3|ALL} · 'view' {name} · 'stop' · 'flag' {mod, level: ng|warn|ok} · 'clear' · 'm2twin' · 'xray' {on}
+ *        · 'hmi' {mod, lines[], level} 모듈 HMI 화면 글자 갱신
+ *   3D → 스튜디오: 'ready' · 'hmi' {mod: M1|M2|M3|ALL} (HMI 모니터를 눌렀을 때)
  * 단독으로 열면 이 블록은 아무것도 하지 않는다. */
 (function () {
   if (!/[?&]embed\b/.test(location.search)) return;
@@ -2946,6 +2985,7 @@ window.OrbitControls=OrbitControls;window.RoomEnvironment=RoomEnvironment;</scri
     else if (m.cmd === 'flag') flag(m.mod, m.level);
     else if (m.cmd === 'clear') ORDER.forEach(k => flag(k, null));
     else if (m.cmd === 'm2twin') click('[data-twin]');
+    else if (m.cmd === 'hmi' && window.__sipaxHmi) window.__sipaxHmi.draw(m.mod, m.lines, m.level);
     else if (m.cmd === 'xray') { const x = document.getElementById('xray'); if (x && x.checked !== !!m.on) x.click(); }
   });
   if (parent !== window) parent.postMessage({ sipax: 1, cmd: 'ready' }, '*');

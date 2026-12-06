@@ -74,10 +74,10 @@
   function makeRecipe(host) {
     const pnames = Object.keys(L.PRESETS);
     host.innerHTML = `<div class="top"><label>레시피 불러오기<select class="preset"><option value="">(직접 조정)</option>${pnames.map((n, i) => `<option value="${i}">${n}</option>`).join('')}</select></label></div>` +
-      Object.entries(L.VARS).map(([m, list]) => `<fieldset style="--c:${MCOL[m]}"><legend>${MODS[m]}</legend>${list.map(v =>
+      Object.entries(L.VARS).map(([m, list]) => `<fieldset data-mod="${m}" style="--c:${MCOL[m]}"><legend>${MODS[m]}</legend>${list.map(v =>
         `<div class="sl"><span>${v.label}</span><output data-o="${v.k}"></output><input type="range" min="${v.min}" max="${v.max}" step="${v.step}" data-k="${v.k}" aria-label="${v.label}"></div>`).join('')}
         ${m === 'M2' ? '<label class="row"><input type="checkbox" class="precomp">경화 수축 선보정 (예상 이동만큼 미리 반대로)</label>' : ''}</fieldset>`).join('') +
-      `<fieldset style="--c:var(--muted)"><legend>시편</legend><div class="sl"><span>시편 번호 (난수 seed)</span><output data-o="seed"></output><input type="range" min="1" max="50" step="1" data-k="seed" aria-label="시편 번호"></div>
+      `<fieldset data-mod="seed" style="--c:var(--muted)"><legend>시편</legend><div class="sl"><span>시편 번호 (난수 seed)</span><output data-o="seed"></output><input type="range" min="1" max="50" step="1" data-k="seed" aria-label="시편 번호"></div>
         <p class="note" style="margin-top:6px">같은 레시피라도 시편마다 비전 초기 오차·잡음이 달라집니다 (실제 공정 산포).</p>
         <label class="row"><input type="checkbox" class="edu">교육 모드 한도 (≤ ${EDU.temp} ℃ · ≤ ${EDU.force} N)</label><p class="edu-warn" hidden></p></fieldset>
        <button class="ghost reset" type="button">기본 레시피로 되돌리기</button>`;
@@ -318,7 +318,9 @@
     if (e.data && e.data.sipax && e.data.cmd === 'ready' && e.source === iframe.contentWindow) {
       tReady = true; $('#vp-load').hidden = true;
       tQueue.forEach(m => iframe.contentWindow.postMessage(m, '*')); tQueue = [];
+      pushHmi();
     }
+    if (e.data && e.data.sipax && e.data.cmd === 'hmi' && e.source === iframe.contentWindow) openHmi(e.data.mod);
   });
   function ensure3D() { if (!iframe.getAttribute('src')) iframe.setAttribute('src', 'SiPAX_DigitalTwin.html?embed'); }
 
@@ -471,6 +473,70 @@
     if (pendingCam) { t3({ cmd: 'view', name: pendingCam }); pendingCam = null; }
   };
   setStage(0);
+
+  // ---- 전체화면 + HMI 공정 변수 패널
+  // 3D 모듈 앞 HMI 모니터(또는 2D 라인의 모듈)를 누르면 그 모듈의 변수만 담은 레시피 패널이 시뮬레이션 화면 위에 뜬다.
+  const stageBox = $('#stage-box'), hmiPop = $('#hmi-pop'), hmiRecipe = recipes.find(r => r.host.id === 'hmi-recipe');
+  const HMI_SUB = { M1: '접합 온도·하중·시간·평행도·기판', M2: '비전·탐색·접착제·UV', M3: '열 평가 온도·사이클', ALL: '라인 HMI · 전체 레시피' };
+  let hmiMod = null;
+  function openHmi(mod) {
+    if (!MODS[mod] && mod !== 'ALL') return;
+    hmiMod = mod;
+    hmiRecipe.host.querySelectorAll('fieldset').forEach(f => { f.hidden = mod !== 'ALL' && f.dataset.mod !== mod; });
+    hmiRecipe.host.querySelector('.top').hidden = mod !== 'ALL';
+    hmiRecipe.host.querySelector('.reset').hidden = mod !== 'ALL';
+    $('#hmi-title').textContent = mod === 'ALL' ? '라인 HMI · 전체 레시피' : `${MODS[mod]} · HMI`;
+    $('#hmi-title').style.color = MCOL[mod] || 'var(--accent)';
+    $('#hmi-sub').textContent = HMI_SUB[mod];
+    hmiPop.hidden = false; hmiResult();
+    if (mod !== 'ALL') t3({ cmd: 'view', name: mod });
+  }
+  function closeHmi() { hmiPop.hidden = true; hmiMod = null; }
+  function hmiResult() {
+    if (hmiPop.hidden) return;
+    const r = L.runLine(state), mod = hmiMod === 'ALL' ? null : hmiMod;
+    const lv = mod ? modLevel(r, mod) : (r.verdict.pass ? 'ok' : 'ng');
+    $('#hmi-res').innerHTML = `예상 (시편 #${state.seed}): <b class="lv-${lv}">${LV[lv]}${mod ? modSummary(r, mod) : r.verdict.pass ? '양품' : '불량 · 근본 원인 ' + r.verdict.rootCause}</b>`;
+  }
+  $('#hmi-close').addEventListener('click', closeHmi);
+  $('#hmi-run').addEventListener('click', () => { closeHmi(); startGame(); });
+  function pushHmi() {
+    if (!tReady) return;
+    const r = L.runLine(state), v = k => `${state[k]} ${varDef(k).u}`;
+    const L3 = {
+      M1: [`온도 ${v('bondTemp')} · 하중 ${v('bondForce')}`, `유지 ${v('holdSec')} · 평행도 ${v('planarity')}`, `기판 CTE ${v('subCte')}`],
+      M2: [`비전 ${v('visionErr')} · 탐색 ${v('fineStep')}`, `접착제 ${v('glueNl')} · 비대칭 ${v('asymPct')}`, `UV ${state.uvIntensity} × ${state.cureSec} s${state.precomp ? ' · 선보정' : ''}`],
+      M3: [`온도 ${state.tMin} ↔ ${state.tMax} ℃`, `열 사이클 ${v('cycles')}`, ''],
+    };
+    ['M1', 'M2', 'M3'].forEach(m => { const lv = modLevel(r, m); L3[m][3] = `예상: ${LV[lv]}${lv === 'ok' ? '양호' : lv === 'warn' ? '주의' : '불량'}`; t3({ cmd: 'hmi', mod: m, lines: L3[m], level: lv }); });
+  }
+  let hmiTimer = null;
+  listeners.push(() => { hmiResult(); clearTimeout(hmiTimer); hmiTimer = setTimeout(pushHmi, 150); });
+  // 2D 라인 캔버스에서 모듈 누르기 (line_game.js 의 장비 배치: M1 x190·w300, M2 x510·w320, M3 x850·w300, 위 205–아래 455, 캔버스 1200×640)
+  $('#game-cv').addEventListener('click', e => {
+    const cv = e.currentTarget, rc = cv.getBoundingClientRect(), sc = Math.min(rc.width / 1200, rc.height / 640);
+    const x = (e.clientX - rc.left - (rc.width - 1200 * sc) / 2) / sc, y = (e.clientY - rc.top - (rc.height - 640 * sc) / 2) / sc;
+    if (y < 205 || y > 455) return;
+    const hit = [['M1', 190, 300], ['M2', 510, 320], ['M3', 850, 300]].find(([, x0, w]) => x >= x0 && x <= x0 + w);
+    if (hit) openHmi(hit[0]);
+  });
+  // 전체화면: 브라우저 전체화면을 시도하고, 막혀 있으면(임베드 등) 화면을 꽉 채우는 모드로
+  const handleEl = $('#handle'), handleHome = handleEl.parentNode;
+  function setMax(on) {
+    stageBox.classList.toggle('max', on); document.body.classList.toggle('stage-max', on);
+    $('#fs-btn').textContent = on ? '✕ 전체화면 끝내기' : '⛶ 전체화면';
+    if (on) stageBox.appendChild(handleEl); else handleHome.appendChild(handleEl);
+    handleEl.classList.toggle('floating', on);
+    if (on && stageBox.dataset.mode !== '2d') ensure3D();
+    setTimeout(() => dispatchEvent(new Event('resize')), 60);
+  }
+  $('#fs-btn').addEventListener('click', () => {
+    const on = !stageBox.classList.contains('max');
+    if (on) { setMax(true); if (stageBox.requestFullscreen) stageBox.requestFullscreen().catch(() => {}); }
+    else { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); setMax(false); }
+  });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && stageBox.classList.contains('max')) setMax(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { if (!hmiPop.hidden) closeHmi(); else if (stageBox.classList.contains('max') && !document.fullscreenElement) setMax(false); } });
 
   // ================================================================= 04 · 조건 실험·분석
   let sub = 'run';

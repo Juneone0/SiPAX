@@ -227,17 +227,23 @@
           </div>
           <button class="ghost" id="m2detail" title="3D 장면 안에서 M2 정렬 알고리즘을 측정 단위로 재생합니다">M2 정렬 상세</button>
           <label class="tgl"><input type="checkbox" id="follow" checked>공정 따라 3D 자동 시점</label>
+          <button class="ghost fs-btn" id="fs-btn" title="시뮬레이션 화면만 크게 봅니다 (Esc로 나가기)">⛶ 전체화면</button>
         </div>
         <div class="viewports">
           <div class="vp vp3d"><iframe id="twin3d" title="SiPAX 3D 장비 디지털 트윈" loading="lazy"></iframe>
-            <div class="vp-tag">3D 장비 · 드래그 회전 · 부품 클릭</div><div class="vp-load" id="vp-load">3D 장비 모델 불러오는 중…</div></div>
-          <div class="vp vp2d"><canvas id="game-cv" aria-label="공정 라인 시뮬레이션"></canvas><div class="vp-tag">2D 라인 · 불량 발생 시점 표시</div></div>
+            <div class="vp-tag">3D 장비 · 드래그 회전 · <b>모듈 앞 HMI 모니터를 누르면 공정 변수 설정</b></div><div class="vp-load" id="vp-load">3D 장비 모델 불러오는 중…</div></div>
+          <div class="vp vp2d"><canvas id="game-cv" aria-label="공정 라인 시뮬레이션"></canvas><div class="vp-tag">2D 라인 · 불량 발생 시점 표시 · 모듈을 누르면 공정 변수 설정</div></div>
         </div>
         <div class="run-bar">
           <button class="primary" id="run">▶ 공정 시작</button>
           <div class="seg-ctl" role="group" aria-label="재생 속도"><button data-sp="0.5">0.5×</button><button data-sp="1" aria-pressed="true">1×</button><button data-sp="2">2×</button><button data-sp="4">4×</button></div>
           <button class="ghost" id="g-skip">결과로 건너뛰기</button>
           <div class="progress"><i id="g-prog"></i></div>
+        </div>
+        <div class="hmi-pop" id="hmi-pop" hidden role="dialog" aria-label="모듈 공정 변수">
+          <div class="hmi-h"><b id="hmi-title">공정 변수</b><span class="hint-s" id="hmi-sub"></span><button class="ghost" id="hmi-close" aria-label="닫기">✕</button></div>
+          <div class="recipe" data-recipe="hmi" id="hmi-recipe"></div>
+          <div class="hmi-f"><span class="hint-s" id="hmi-res"></span><button class="primary" id="hmi-run">▶ 이 조건으로 공정 시작</button></div>
         </div>
       </div>
     </div>
